@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updatedAtUtc": "2026-12-22T08:48:24Z",
-    "updatedAtCst": "2026-12-22 16:48 CST",
+    "updatedAtUtc": "2026-12-22T08:53:17Z",
+    "updatedAtCst": "2026-12-22 16:53 CST",
     "tradeDate": "2026-12-22",
     "sourcesOk": [
       "CFETS中债曲线(2026-12-21)",
@@ -15,10 +15,10 @@
       "Polymarket(4/4会议)"
     ],
     "sourcesFailed": [],
-    "runner": "local"
+    "runner": "github-actions"
   },
   "macro": {
-    "timestampLabel": "GitHub Actions 定时快照：2026-12-22 16:48 CST（9 组数据源已刷新）",
+    "timestampLabel": "GitHub Actions 定时快照：2026-12-22 16:53 CST（9 组数据源已刷新）",
     "cgb1y": 1.0505,
     "cgb3y": 1.0925,
     "cgb5y": 1.2773,
@@ -30,12 +30,12 @@
     "omoRate": 1.25,
     "dr007": 1.33,
     "ncd1y": 1.403,
-    "usdcnh": 6.7113,
+    "usdcnh": 6.7105,
     "ahPremium": 134.41,
     "dgs10": 5.01,
     "ust2y": 4.85,
     "t10yie": 2.14,
-    "dxy": 106.1,
+    "dxy": 106.09,
     "vix": 17.0,
     "dli": 68,
     "fedHawk": 3.1,
@@ -48,7 +48,7 @@
     "sp500FwdPe": 17.36,
     "nasdaq": 25017.28,
     "ndq100FwdPe": 18.49,
-    "wti": 82.55,
+    "wti": 82.35,
     "goldPrice": 3578.21,
     "gldPrice": 331.29,
     "spread1Y1Y": 30,
@@ -57,8 +57,8 @@
     "levPct": 5,
     "goldEtf2W": 24,
     "btcEtf5D": -9.02,
-    "btcPrice": 45426,
-    "ethPrice": 1467,
+    "btcPrice": 45476,
+    "ethPrice": 1470,
     "comexGold": 3613.1
   },
   "ashare": {
