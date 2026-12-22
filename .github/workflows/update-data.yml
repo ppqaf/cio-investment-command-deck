@@ -1,0 +1,69 @@
+name: Scheduled Cross-Asset Data Update
+
+on:
+  schedule:
+    # 周二至周六北京时间 08:30 (UTC 00:30)：美股/美债/VIX/黄金收盘 + 亚盘早盘 Polymarket/BTC 更新
+    - cron: "30 0 * * 2-6"
+    # 周一至周五北京时间 18:30 (UTC 10:30)：A股/港股/513530 收盘 + 中国货币网 CFETS 中债曲线更新
+    - cron: "30 10 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      override_json:
+        description: '可选手动覆盖JSON（如 {"dli":66,"lgfv3yAA":2.02,"bankPerp5y":1.84,"t10yie":2.16}，留空则纯自动抓取）'
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "update-cross-asset-data"
+  cancel-in-progress: false
+
+jobs:
+  fetch-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch latest cross-asset market snapshot
+        env:
+          OVERRIDE_JSON: ${{ github.event.inputs.override_json }}
+        run: |
+          if [ -n "$OVERRIDE_JSON" ]; then
+            python3 scripts/update_data.py --override-json "$OVERRIDE_JSON"
+          else
+            python3 scripts/update_data.py
+          fi
+
+      - name: Commit and push snapshot if updated
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshot.json
+          if git diff --cached --quiet; then
+            echo "No snapshot changes detected."
+          else
+            TRADE_DATE=$(python3 -c "import json; print(json.load(open('data/snapshot.json'))['meta']['updatedAtCst'])")
+            git commit -m "data: 自动更新跨资产投资看板快照 (${TRADE_DATE})"
+            git push
+          fi
+
+  deploy-pages:
+    needs: fetch-snapshot
+    if: always() && needs.fetch-snapshot.result == 'success'
+    uses: ./.github/workflows/deploy-pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
