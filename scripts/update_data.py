@@ -486,26 +486,57 @@ def fetch_polymarket_fomc(snap: dict[str, Any], ok: list[str], failed: list[str]
         failed.append("Polymarket")
 
 
-def apply_manual_overrides(snap: dict[str, Any], override_raw: str) -> list[str]:
-    if not override_raw or not override_raw.strip():
-        return []
-    overrides = json.loads(override_raw)
-    if not isinstance(overrides, dict):
-        raise ValueError("override_json must be a JSON object")
-    applied = []
-    for k, v in overrides.items():
-        if k in snap["macro"] and isinstance(v, (int, float, str)):
-            snap["macro"][k] = v
-            applied.append(k)
-        elif k in snap["ashare"]["metrics"] and isinstance(v, (int, float)):
-            snap["ashare"]["metrics"][k] = v
-            applied.append(k)
+def apply_manual_overrides(
+    snap: dict[str, Any],
+    override_raw: str,
+    named_overrides: dict[str, str] | None = None,
+) -> list[str]:
+    applied: list[str] = []
+    # 1. Apply named form inputs first (gracefully ignore blank strings)
+    macro_named_keys = {"dli", "lgfv3yAA", "bankPerp5y", "t10yie", "spread1Y1Y"}
+    ashare_named_keys = {"marginBalTrillion"}
+    if named_overrides:
+        for k, raw_v in named_overrides.items():
+            if raw_v is None or not str(raw_v).strip():
+                continue
+            try:
+                val = float(str(raw_v).strip())
+            except ValueError:
+                print(f"[WARN] Ignore non-numeric override {k}={raw_v!r}", file=sys.stderr)
+                continue
+            if k in macro_named_keys:
+                snap["macro"][k] = int(round(val)) if k in {"dli", "spread1Y1Y"} else round(val, 4)
+                applied.append(k)
+            elif k in ashare_named_keys:
+                snap["ashare"]["metrics"][k] = round(val, 4)
+                applied.append(k)
+
+    # 2. Apply optional batch override_json
+    if override_raw and override_raw.strip():
+        overrides = json.loads(override_raw)
+        if not isinstance(overrides, dict):
+            raise ValueError("override_json must be a JSON object")
+        for k, v in overrides.items():
+            if k in snap["macro"] and isinstance(v, (int, float, str)):
+                snap["macro"][k] = v
+                if k not in applied:
+                    applied.append(k)
+            elif (k in snap["ashare"]["metrics"] or k in ashare_named_keys) and isinstance(v, (int, float)):
+                snap["ashare"]["metrics"][k] = v
+                if k not in applied:
+                    applied.append(k)
     return applied
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Update CIO Cross-Asset Investment Command Deck snapshot")
-    parser.add_argument("--override-json", default="", help="Optional JSON object overriding macro fields")
+    parser.add_argument("--override-json", default="", help="Optional JSON object overriding macro/A-share fields")
+    parser.add_argument("--dli", default="", help="Optional override for USD Liquidity Index (0-100)")
+    parser.add_argument("--lgfv3y-aa", default="", help="Optional override for 3Y AA LGFV yield (%%)")
+    parser.add_argument("--bank-perp-5y", default="", help="Optional override for 5Y Big-Bank Tier2/Perp yield (%%)")
+    parser.add_argument("--t10yie", default="", help="Optional override for 10Y Breakeven Inflation (%%)")
+    parser.add_argument("--spread-1y1y", default="", help="Optional override for 1Y1Y OIS - EFFR spread (bp)")
+    parser.add_argument("--margin-bal", default="", help="Optional override for A-Share Margin Balance (trillion CNY)")
     args = parser.parse_args()
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -537,13 +568,23 @@ def main() -> int:
     fetch_ocmacro_fed_hawk(snap, ok, failed)
     fetch_polymarket_fomc(snap, ok, failed)
 
-    applied_overrides = apply_manual_overrides(snap, args.override_json)
+    named_overrides = {
+        "dli": args.dli,
+        "lgfv3yAA": args.lgfv3y_aa,
+        "bankPerp5y": args.bank_perp_5y,
+        "t10yie": args.t10yie,
+        "spread1Y1Y": args.spread_1y1y,
+        "marginBalTrillion": args.margin_bal,
+    }
+    applied_overrides = apply_manual_overrides(snap, args.override_json, named_overrides)
     if applied_overrides:
         ok.append("手动覆盖(" + ",".join(applied_overrides) + ")")
 
-    # Recompute S&P500 Forward PE proportionally if sp500 changed from baseline 7301.33 (EPS proxy ~423.27)
+    # Recompute S&P500 & Nasdaq Forward P/E proportionally when index levels update
     if snap["macro"].get("sp500"):
         snap["macro"]["sp500FwdPe"] = round(float(snap["macro"]["sp500"]) / 423.2655, 2)
+    if snap["macro"].get("nasdaq"):
+        snap["macro"]["ndq100FwdPe"] = round(float(snap["macro"]["nasdaq"]) / 1346.0346, 2)
 
     snap["meta"] = {
         "updatedAtUtc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -554,7 +595,7 @@ def main() -> int:
         "runner": "github-actions" if os.environ.get("GITHUB_ACTIONS") else "local"
     }
     snap["macro"]["timestampLabel"] = (
-        f"GitHub Actions 定时快照：{cst_str}（{len(ok)} 组数据源已刷新）"
+        f"云端自动快照：{cst_str}（{len(ok)} 组数据源正常）"
         if ok else snap["macro"].get("timestampLabel", "统一宏观基准：2026-12-21")
     )
 

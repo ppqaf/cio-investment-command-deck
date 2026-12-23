@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="全域跨资产投资决策总控看板 — 系统整合全球美元流动性、中国债市与A股情绪、A+H高股息与513530红利ETF、核心科技7大龙头斐波那契择时、黄金全周期与数字货币拐点监测。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27><rect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231e3a8a%27/><text x=%2716%27 y=%2722%27 font-size=%2715%27 font-weight=%27800%27 fill=%27%23fbbf24%27 text-anchor=%27middle%27 font-family=%27sans-serif%27>C</text></svg>"/>
   <title>全域跨资产投资决策总控看板 · 2026-12-21 统一基准版</title>
   <style>
     /* ==========================================================================
@@ -260,14 +261,120 @@
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
       white-space: nowrap;
     }
     .cmd-btn:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.28); }
+    .cmd-btn:active { transform: translateY(1px); }
     .cmd-btn.primary { background: #2563EB; border-color: #3B82F6; color: #FFFFFF; font-weight: 600; }
     .cmd-btn.primary:hover { background: #1D4ED8; }
     .cmd-btn.gold { background: rgba(217, 119, 6, 0.25); border-color: rgba(251, 191, 36, 0.45); color: #FDE68A; }
     .cmd-btn.gold:hover { background: rgba(217, 119, 6, 0.4); }
+    .cmd-btn.is-active { background: #D97706; border-color: #FBBF24; color: #FFFFFF; font-weight: 600; }
+    .cmd-btn:focus-visible, .btn:focus-visible, .nav-btn:focus-visible, .subtab-btn:focus-visible, .s-btn:focus-visible {
+      outline: 2px solid #60A5FA;
+      outline-offset: 2px;
+    }
+    .btn:active, .nav-btn:active, .subtab-btn:active, .s-btn:active { transform: translateY(1px); }
+
+    /* Clickable Sync Status Pill */
+    .sync-status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #CBD5E1;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s;
+      text-align: left;
+      line-height: 1.3;
+    }
+    .sync-status-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.26); color: #F8FAFC; }
+    .dirty-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #F59E0B;
+      color: #0F172A;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* More Actions Popover Menu */
+    .topbar-more-wrap { position: relative; }
+    .more-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 220px;
+      background: #0F172A;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-float);
+      padding: 6px;
+      z-index: 120;
+    }
+    .more-menu.open { display: flex; flex-direction: column; gap: 2px; }
+    .more-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: #E2E8F0;
+      font-size: 12.5px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .more-item:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+    .more-item:disabled { opacity: 0.42; cursor: not-allowed; }
+    .more-item.danger { color: #FCA5A5; }
+    .more-item.danger:hover:not(:disabled) { background: rgba(220, 38, 38, 0.24); color: #FEE2E2; }
+    .more-item .kbd-hint { font-size: 10.5px; color: #94A3B8; font-family: monospace; }
+    .more-sep { height: 1px; background: rgba(255, 255, 255, 0.12); margin: 4px 2px; }
+
+    /* Global Simulation Sandbox Banner */
+    .sim-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 16px;
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.94), rgba(180, 83, 9, 0.94));
+      color: #FFFBEB;
+      border-top: 1px solid rgba(254, 243, 199, 0.35);
+      font-size: 12.5px;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+    .sim-banner.open { display: flex; }
+    .sim-exit-btn {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(15, 23, 42, 0.35);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s;
+    }
+    .sim-exit-btn:hover { background: rgba(15, 23, 42, 0.65); }
 
     /* Dual-Track Global Macro Anchor Strip */
     .macro-ribbon {
@@ -278,7 +385,10 @@
       align-items: center;
       gap: 6px 12px;
       flex-wrap: wrap;
+      transition: padding 0.16s ease;
     }
+    .topbar.is-scrolled .macro-ribbon { padding: 3px 16px; }
+    .macro-ribbon.is-hidden { display: none; }
     .macro-track {
       display: inline-flex;
       align-items: center;
@@ -321,6 +431,8 @@
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       padding: 14px 16px;
       color: #F1F5F9;
+      max-height: 62vh;
+      overflow-y: auto;
     }
     .global-drawer.open { display: block; }
     .drawer-head {
@@ -333,7 +445,7 @@
     }
     .drawer-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
       gap: 8px;
     }
     .drawer-field {
@@ -343,9 +455,29 @@
       padding: 6px 8px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
-    .drawer-field label { font-size: 11px; color: #94A3B8; }
+    .drawer-field.is-modified {
+      border-color: rgba(251, 191, 36, 0.65);
+      background: rgba(217, 119, 6, 0.14);
+    }
+    .drawer-field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .drawer-field label { font-size: 11px; color: #CBD5E1; }
+    .field-src-tag {
+      font-size: 9.5px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .field-src-tag.auto { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; }
+    .field-src-tag.manual { background: rgba(148, 163, 184, 0.22); color: #CBD5E1; }
+    .field-src-tag.dirty { background: rgba(245, 158, 11, 0.3); color: #FDE68A; }
     .drawer-field input {
       background: rgba(15, 23, 42, 0.8);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -357,6 +489,28 @@
       width: 100%;
     }
     .drawer-field input:focus { outline: none; border-color: #60A5FA; }
+
+    /* Inline Self-Explaining Term Glossary Badge */
+    .term-help {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      margin-left: 3px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: help;
+      vertical-align: middle;
+      line-height: 1;
+      transition: all 0.12s;
+    }
+    .term-help:hover { border-color: var(--brand-blue); color: var(--brand-blue); background: var(--blue-bg); }
+    th.sortable.sort-active { color: var(--brand-blue); }
 
     /* ==========================================================================
        4. APP WORKSPACE SHELL: COLLAPSIBLE SIDEBAR + MAIN CONTENT
@@ -896,7 +1050,7 @@
       color: #F8FAFC;
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-left: 4px solid #3B82F6;
-      padding: 10px 15px;
+      padding: 10px 14px;
       border-radius: var(--radius-md);
       font-size: 12.5px;
       box-shadow: var(--shadow-float);
@@ -904,9 +1058,25 @@
       transform: translateY(10px);
       pointer-events: none;
       transition: all 0.2s ease;
-      max-width: 380px;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .toast-box.show { opacity: 1; transform: translateY(0); }
+    .toast-box.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .toast-action-btn {
+      padding: 3px 9px;
+      border-radius: 4px;
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      background: rgba(37, 99, 235, 0.28);
+      color: #DBEAFE;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .toast-action-btn:hover { background: #2563EB; color: #FFFFFF; }
 
     .modal-mask {
       position: fixed;
@@ -954,6 +1124,7 @@
         overflow-x: auto;
         gap: 6px;
         padding-bottom: 2px;
+        scroll-behavior: smooth;
       }
       .nav-btn {
         width: auto;
@@ -968,13 +1139,14 @@
       .grid-5, .grid-4 { grid-template-columns: 1fr; }
       .brand-titles h1 { font-size: 14px; }
       .kpi-val { font-size: 19px; }
+      .topbar-main { padding: 8px 12px; gap: 8px; }
     }
   </style>
 </head>
 <body>
 
   <!-- ======================= TOP COMMAND BAR ======================= -->
-  <header class="topbar">
+  <header class="topbar" id="appTopbar">
     <div class="topbar-main">
       <div class="brand-cluster">
         <button type="button" class="sidebar-toggle-btn" id="btnToggleSidebar" title="折叠/展开左侧导航栏" aria-label="切换侧边栏">☰</button>
@@ -982,20 +1154,42 @@
         <div class="brand-titles">
           <h1>全域跨资产投资决策总控看板</h1>
           <div class="brand-sub">
-            <span><span class="status-dot" id="globalSyncDot"></span> <span id="globalSyncLabel">统一宏观基准：2026-12-21（整合 10 份专项投研看板）</span></span>
+            <button type="button" class="sync-status-btn" id="btnDataHealth" title="点击查看各数据源更新时间、自动/低频口径与健康状态">
+              <span class="status-dot" id="globalSyncDot"></span>
+              <span id="globalSyncLabel">正在检查云端快照…</span>
+              <span style="opacity:0.65;">▾</span>
+            </button>
           </div>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button type="button" class="cmd-btn gold" id="btnToggleGlobalDrawer">⚙ 全局基准调参</button>
-        <button type="button" class="cmd-btn primary" id="btnGlobalLiveSync">⟳ 一键联网同步</button>
-        <button type="button" class="cmd-btn" id="btnThemeSwitch">☾ 暗夜终端</button>
-        <button type="button" class="cmd-btn" id="btnExportAllJson">⇣ 导出快照</button>
-        <button type="button" class="cmd-btn" id="btnImportAllJson">⇡ 导入快照</button>
-        <button type="button" class="cmd-btn" id="btnResetAll">↺ 恢复基准</button>
+        <button type="button" class="cmd-btn gold" id="btnToggleGlobalDrawer" aria-expanded="false" title="打开/收起全局共享参数抽屉 (快捷键 G)">
+          <span id="drawerBtnLabel">⚙ 基准调参</span>
+          <span class="dirty-badge" id="dirtyCountBadge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="cmd-btn" id="btnGlobalLiveSync" title="拉取最新云端快照并叠加实时盘口 (快捷键 R)">⟳ 刷新</button>
+        <button type="button" class="cmd-btn" id="btnThemeSwitch" title="切换浅色投研 / 暗夜终端主题">☾ 暗夜</button>
+        <div class="topbar-more-wrap">
+          <button type="button" class="cmd-btn" id="btnMoreMenu" aria-expanded="false" aria-haspopup="menu" title="数据源健康、快照备份与重置">⋯ 更多</button>
+          <div class="more-menu" id="topbarMoreMenu" role="menu">
+            <button type="button" class="more-item" id="btnMenuHealth" role="menuitem"><span>📡 数据源鲜度与健康</span><span class="kbd-hint">状态</span></button>
+            <button type="button" class="more-item" id="btnToggleRibbon" role="menuitem"><span id="menuRibbonLabel">↕ 隐藏顶部宏观锚条</span><span class="kbd-hint">视野</span></button>
+            <div class="more-sep"></div>
+            <button type="button" class="more-item" id="btnExportAllJson" role="menuitem"><span>⇣ 导出本地快照 JSON</span><span class="kbd-hint">备份</span></button>
+            <button type="button" class="more-item" id="btnImportAllJson" role="menuitem"><span>⇡ 导入快照 JSON</span><span class="kbd-hint">恢复</span></button>
+            <div class="more-sep"></div>
+            <button type="button" class="more-item danger" id="btnResetAll" role="menuitem"><span>↺ 恢复最新实盘基准</span><span class="kbd-hint">需确认</span></button>
+          </div>
+        </div>
         <input type="file" id="hiddenJsonFileInput" accept=".json,application/json" style="display:none;" />
       </div>
+    </div>
+
+    <!-- Global Simulation Mode Banner (Visible ONLY when simulating a scenario) -->
+    <div class="sim-banner" id="simBanner" role="alert">
+      <span id="simBannerText">🧪 当前处于【模拟推演】状态 · 非真实实盘行情（不会覆盖您的实盘数据）</span>
+      <button type="button" class="sim-exit-btn" id="btnExitSimulation">✕ 退出推演，回到实盘</button>
     </div>
 
     <!-- Dual-Track Global Macro Pricing Anchor Ribbon -->
@@ -1005,10 +1199,17 @@
     <div class="global-drawer" id="globalDrawer">
       <div class="drawer-head">
         <div>
-          <strong style="font-size:13px;">全局共享宏观定价锚校准中枢（Single Source of Truth）</strong>
-          <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">修改任意共享锚点后，中债信用利差、A股 ERP 与情绪分、A+H 36股国债超额利差、美股 ERP、黄金实际利率及加密宏观分将全站同步联动重算。</div>
+          <strong style="font-size:13px;">全局共享宏观定价锚校准中枢</strong>
+          <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">
+            <span class="field-src-tag auto">自动</span> GitHub Actions 每日定时更新 ·
+            <span class="field-src-tag manual">低频</span> 研报/非公开口径，可手动校准 ·
+            <span class="field-src-tag dirty">已改</span> 本地已自定义（联动全站重算）
+          </div>
         </div>
-        <button type="button" class="cmd-btn" id="btnCloseDrawer">收起面板 ✕</button>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="cmd-btn" id="btnCopyActionsJson" title="把您修改的低频参数生成 JSON，可直接粘贴至 GitHub Actions">📋 复制 Actions 覆盖 JSON</button>
+          <button type="button" class="cmd-btn" id="btnCloseDrawer">收起 ✕</button>
+        </div>
       </div>
       <div class="drawer-grid" id="globalDrawerGrid"></div>
     </div>
@@ -1108,23 +1309,41 @@
     };
 
     const GLOBAL_DRAWER_FIELDS = [
-      { key: 'cgb10y', label: '中国 10Y 国债 (%)', step: 0.005 },
-      { key: 'cgb30y', label: '中国 30Y 国债 (%)', step: 0.005 },
-      { key: 'lgfv3yAA', label: '3Y AA 城投债 (%)', step: 0.01 },
-      { key: 'bankPerp5y', label: '5Y 大行二永债 (%)', step: 0.01 },
-      { key: 'usdcnh', label: '离岸人民币 USD/CNH', step: 0.005 },
-      { key: 'ahPremium', label: '恒生 AH 溢价指数', step: 0.2 },
-      { key: 'dgs10', label: '美国 10Y 美债 (%)', step: 0.01 },
-      { key: 't10yie', label: '10Y 通胀预期 (%)', step: 0.01 },
-      { key: 'fedHawk', label: '美联储鹰鸽指数', step: 0.05 },
-      { key: 'dli', label: '美元流动性 DLI (0-100)', step: 1 },
-      { key: 'dxy', label: '美元指数 DXY', step: 0.05 },
-      { key: 'vix', label: '恐慌指数 VIX', step: 0.1 },
-      { key: 'usdjpy', label: '美元/日元 USD/JPY', step: 0.1 },
-      { key: 'goldPrice', label: '现货黄金 XAU ($)', step: 5 },
-      { key: 'btcPrice', label: '比特币 BTC ($)', step: 100 },
-      { key: 'ethPrice', label: '以太坊 ETH ($)', step: 10 }
+      { key: 'cgb10y', label: '中国 10Y 国债 (%)', step: 0.005, src: 'auto' },
+      { key: 'cgb30y', label: '中国 30Y 国债 (%)', step: 0.005, src: 'auto' },
+      { key: 'lgfv3yAA', label: '3Y AA 城投债 (%)', step: 0.01, src: 'manual' },
+      { key: 'bankPerp5y', label: '5Y 大行二永债 (%)', step: 0.01, src: 'manual' },
+      { key: 'usdcnh', label: '离岸人民币 USD/CNH', step: 0.005, src: 'auto' },
+      { key: 'ahPremium', label: '恒生 AH 溢价指数', step: 0.2, src: 'auto' },
+      { key: 'dgs10', label: '美国 10Y 美债 (%)', step: 0.01, src: 'auto' },
+      { key: 't10yie', label: '10Y 通胀预期 (%)', step: 0.01, src: 'manual' },
+      { key: 'fedHawk', label: '美联储鹰鸽指数', step: 0.05, src: 'auto' },
+      { key: 'dli', label: '美元流动性 DLI (0-100)', step: 1, src: 'manual' },
+      { key: 'dxy', label: '美元指数 DXY', step: 0.05, src: 'auto' },
+      { key: 'vix', label: '恐慌指数 VIX', step: 0.1, src: 'auto' },
+      { key: 'usdjpy', label: '美元/日元 USD/JPY', step: 0.1, src: 'auto' },
+      { key: 'goldPrice', label: '现货黄金 XAU ($)', step: 5, src: 'auto' },
+      { key: 'btcPrice', label: '比特币 BTC ($)', step: 100, src: 'auto' },
+      { key: 'ethPrice', label: '以太坊 ETH ($)', step: 10, src: 'auto' }
     ];
+
+    const TERM_GLOSSARY = {
+      DLI: '<strong>美元流动性指数 (DLI, 0–100)</strong><br>衡量美元银行准备金、TGA 账户与隔夜回购松紧程度。<br><b>&lt;33</b> 宽松 · <b>33–67</b> 中性 · <b>&gt;67</b> 紧缩红警（压制美股与加密追高胜率）。',
+      ERP: '<strong>股权风险溢价 (ERP)</strong><br>股票盈利收益率 (1/PE) 减去 10Y 国债无风险利率。数值越高代表股票相对债券越便宜；美股 &lt;+0.63% 逼近红线，A股 &gt;5.5% 具备厚安全垫。',
+      T10YIE: '<strong>10Y 盈亏平衡通胀预期 (T10YIE)</strong><br>市场隐含的未来十年年均通胀率。<b>实际利率 = 10Y 名义美债 − T10YIE</b>，实际利率越高对黄金与成长股压制越强。',
+      OIS1Y1Y: '<strong>1Y1Y OIS − EFFR 利差 (bp)</strong><br>反映市场对未来 1 年后政策利率相对现行利率的定价。正值表示仍定价加息/高利率；<b>转负倒挂</b>是黄金右侧趋势启动的核心信号。',
+      PERP5Y: '<strong>5Y 大行二永债</strong><br>国有大型商业银行发行的二级资本债与永续债，流动性好、信用资质接近准主权，同期限利差走阔时是固收票息与波段优选。',
+      TAX: '<strong>国开债隐含税率</strong><br>计算公式：(10Y国开 − 10Y国债) ÷ 10Y国开。国债免利息所得税而国开债征税，隐含税率偏低说明国开配置性价比相对偏弱。',
+      GOLD_L: '<strong>黄金 L1–L5 拐点分级</strong><br>综合利率周期、实际利率、筹码杠杆、ETF 资金四维打分（0–100）。L1 观望 / L2 左侧底仓试探 / L3 分批建仓 / L4 趋势加仓 / L5 共振主升。',
+      FIB_MODE: '<strong>斐波那契双模式</strong><br><b>模式 B（近期回调）</b>：以近月波段高低点测算短线回踩低吸位；<b>模式 A（主跌反弹）</b>：以年度高点至低点测算中级反弹阻力位。'
+    };
+
+    function termHelp(key) {
+      const tip = TERM_GLOSSARY[key];
+      if (!tip) return '';
+      const safe = tip.replace(/"/g, '&quot;');
+      return `<span class="term-help" data-glossary="${key}" data-tip="${safe}" tabindex="0" role="button" aria-label="指标说明">?</span>`;
+    }
 
     // 2. Polymarket & FOMC Shared Datasets ([8] + [10])
     const BASE_POLY_MEETINGS = [
@@ -1217,7 +1436,7 @@
 
     // 4. China Bond Market Datasets ([7] 2026-12-21)
     const CN_BOND_SCENARIOS = {
-      baseline: { label: '当前实盘基准 (12-21)', cgb1y: 1.060, cgb3y: 1.120, cgb5y: 1.277, cgb10y: 1.510, cgb30y: 1.953, cdb10y: 1.637, lgfv3yAA: 2.050, bankPerp5y: 1.860, omoRate: 1.250, dr007: 1.330, ncd1y: 1.403 },
+      baseline: { label: '当前最新实盘基准', cgb1y: 1.060, cgb3y: 1.120, cgb5y: 1.277, cgb10y: 1.510, cgb30y: 1.953, cdb10y: 1.637, lgfv3yAA: 2.050, bankPerp5y: 1.860, omoRate: 1.250, dr007: 1.330, ncd1y: 1.403 },
       redemption: { label: '理财赎回冲击 (+25~30bp)', cgb1y: 1.150, cgb3y: 1.190, cgb5y: 1.320, cgb10y: 1.550, cgb30y: 2.010, cdb10y: 1.710, lgfv3yAA: 2.350, bankPerp5y: 2.140, omoRate: 1.250, dr007: 1.380, ncd1y: 1.480 },
       ratecut: { label: '央行降息宽货币 (-15bp)', cgb1y: 0.980, cgb3y: 1.020, cgb5y: 1.140, cgb10y: 1.380, cgb30y: 1.820, cdb10y: 1.500, lgfv3yAA: 1.860, bankPerp5y: 1.680, omoRate: 1.100, dr007: 1.120, ncd1y: 1.240 },
       bearsteep: { label: '长端止盈熊陡回调', cgb1y: 1.160, cgb3y: 1.220, cgb5y: 1.400, cgb10y: 1.720, cgb30y: 2.260, cdb10y: 1.880, lgfv3yAA: 2.160, bankPerp5y: 1.980, omoRate: 1.250, dr007: 1.330, ncd1y: 1.440 }
@@ -1564,10 +1783,17 @@
     /* ==========================================================================
        APPLICATION MUTABLE STATE & PERSISTENCE
        ========================================================================== */
+    function detectPreferredTheme() {
+      try {
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      } catch (e) { return 'light'; }
+    }
+
     function createInitialState() {
       return {
-        theme: 'light',
+        theme: detectPreferredTheme(),
         sidebarCollapsed: false,
+        ribbonHidden: false,
         activeTab: 'overview',
         subTabs: {
           usmacro: 'charts',
@@ -1588,7 +1814,7 @@
         ashareChartMode: 'hs300_cgb',
         dividendCfg: {
           taxMode: 'sct',         // 'sct' (20% tax) | 'offshore'
-          bondAnchorMode: 'live', // 'live' (linked to macro.cgb30y 1.953%) | 'report' (12-11 1.98%)
+          bondAnchorMode: 'live', // always linked to global 30Y CGB
           viewMode: 'split',      // 'split' | 'A' | 'HK' | 'merged'
           tierFilter: null,
           buyback: false,
@@ -1617,60 +1843,67 @@
         cryptoCat: 'all',
         cryptoSort: { key: null, asc: false },
         btcMacdCross: false,
-        ethMacdCross: false
+        ethMacdCross: false,
+        simulation: null // { domain, key, label } when exploring sandbox scenarios
       };
     }
 
     let APP = createInitialState();
     let SERVER_SNAPSHOT = null;
+    let PENDING_SERVER_SNAPSHOT = null;
     let LAST_SERVER_SNAPSHOT_UTC = '';
+    let LIVE_BACKUP = null;
+    const UNDO_STACK = [];
+    const SCROLL_POS = {};
 
-    function applyServerSnapshot(snap) {
+    function applyServerSnapshotToTarget(target, snap, updateStaticSeries = true) {
       if (!snap || typeof snap !== 'object') return false;
       if (snap.macro && typeof snap.macro === 'object') {
-        APP.macro = Object.assign({}, APP.macro, snap.macro);
+        target.macro = Object.assign({}, target.macro, snap.macro);
       }
       if (snap.ashare && typeof snap.ashare === 'object') {
         if (snap.ashare.indices) {
-          APP.ashare.indices = Object.assign({}, APP.ashare.indices, snap.ashare.indices);
+          target.ashare.indices = Object.assign({}, target.ashare.indices, snap.ashare.indices);
         }
         if (snap.ashare.metrics) {
-          APP.ashare.metrics = Object.assign({}, APP.ashare.metrics, snap.ashare.metrics);
+          target.ashare.metrics = Object.assign({}, target.ashare.metrics, snap.ashare.metrics);
         }
       }
       if (Array.isArray(snap.polyMeetings) && snap.polyMeetings.length === 4) {
-        APP.polyMeetings = snap.polyMeetings.map((m, idx) => Object.assign({}, BASE_POLY_MEETINGS[idx], m));
+        target.polyMeetings = snap.polyMeetings.map((m, idx) => Object.assign({}, BASE_POLY_MEETINGS[idx], m));
       }
       if (snap.etf513530 && Number.isFinite(Number(snap.etf513530.price)) && Number(snap.etf513530.price) > 0) {
         const p = Number(snap.etf513530.price);
-        ETF_513530.price = p;
-        APP.etf513530Cfg.calcCurr = p;
-        const td = snap.etf513530.tradeDate;
-        if (td && Array.isArray(ETF_513530.dailySeries) && ETF_513530.dailySeries.length > 0) {
-          const last = ETF_513530.dailySeries[ETF_513530.dailySeries.length - 1];
-          const cumDiff = Number.isFinite(last.cum - last.price) ? (last.cum - last.price) : 0.21;
-          if (td === last.date) {
-            last.price = p;
-            last.cum = +(p + cumDiff).toFixed(4);
-            last.tag = `GitHub Actions 自动同步价 ${p.toFixed(3)}`;
-            last.latest = true;
-          } else if (td > last.date) {
-            ETF_513530.dailySeries.forEach(pt => { delete pt.latest; });
-            ETF_513530.dailySeries.push({
-              date: td,
-              price: p,
-              cum: +(p + cumDiff).toFixed(4),
-              tag: `GitHub Actions 自动同步价 ${p.toFixed(3)}`,
-              latest: true
-            });
+        target.etf513530Cfg.calcCurr = p;
+        if (updateStaticSeries) {
+          ETF_513530.price = p;
+          const td = snap.etf513530.tradeDate;
+          if (td && Array.isArray(ETF_513530.dailySeries) && ETF_513530.dailySeries.length > 0) {
+            const last = ETF_513530.dailySeries[ETF_513530.dailySeries.length - 1];
+            const cumDiff = Number.isFinite(last.cum - last.price) ? (last.cum - last.price) : 0.21;
+            if (td === last.date) {
+              last.price = p;
+              last.cum = +(p + cumDiff).toFixed(4);
+              last.tag = `自动同步收盘价 ${p.toFixed(3)}`;
+              last.latest = true;
+            } else if (td > last.date) {
+              ETF_513530.dailySeries.forEach(pt => { delete pt.latest; });
+              ETF_513530.dailySeries.push({
+                date: td,
+                price: p,
+                cum: +(p + cumDiff).toFixed(4),
+                tag: `自动同步收盘价 ${p.toFixed(3)}`,
+                latest: true
+              });
+            }
           }
         }
       }
-      if (Array.isArray(snap.vixSeries) && snap.vixSeries.length >= 5) {
+      if (updateStaticSeries && Array.isArray(snap.vixSeries) && snap.vixSeries.length >= 5) {
         US_VIX_SERIES.splice(0, US_VIX_SERIES.length, ...snap.vixSeries);
       }
-      if (snap.techUpdates && typeof snap.techUpdates === 'object' && Array.isArray(APP.techStocks)) {
-        APP.techStocks.forEach(s => {
+      if (snap.techUpdates && typeof snap.techUpdates === 'object' && Array.isArray(target.techStocks)) {
+        target.techStocks.forEach(s => {
           const upd = snap.techUpdates[s.symbol];
           if (!upd || typeof upd !== 'object') return;
           const cl = Number(upd.close);
@@ -1695,10 +1928,168 @@
           }
         });
       }
-      if (snap.meta && snap.meta.updatedAtUtc) {
+      return true;
+    }
+
+    function applyServerSnapshot(snap) {
+      const ok = applyServerSnapshotToTarget(APP, snap, true);
+      if (ok && snap.meta && snap.meta.updatedAtUtc) {
         LAST_SERVER_SNAPSHOT_UTC = String(snap.meta.updatedAtUtc);
       }
+      return ok;
+    }
+
+    // Single canonical latest real-market baseline (GitHub Actions snapshot if online, else built-in baseline)
+    function getLatestBaseline() {
+      const base = createInitialState();
+      if (SERVER_SNAPSHOT) {
+        applyServerSnapshotToTarget(base, SERVER_SNAPSHOT, false);
+      }
+      return base;
+    }
+
+    function getSnapTradeDate() {
+      if (SERVER_SNAPSHOT && SERVER_SNAPSHOT.meta && SERVER_SNAPSHOT.meta.tradeDate) {
+        return SERVER_SNAPSHOT.meta.tradeDate;
+      }
+      return '2026-12-21';
+    }
+
+    function formatRelativeFreshness(utcIso) {
+      if (!utcIso) return '';
+      const t = Date.parse(utcIso);
+      if (!Number.isFinite(t)) return '';
+      const diffMin = Math.max(0, Math.round((Date.now() - t) / 60000));
+      if (diffMin < 2) return '刚刚更新';
+      if (diffMin < 60) return `${diffMin} 分钟前`;
+      const diffHr = Math.round(diffMin / 60);
+      if (diffHr < 48) return `${diffHr} 小时前`;
+      return `${Math.round(diffHr / 24)} 天前`;
+    }
+
+    function getDirtyMacroKeys() {
+      const base = getLatestBaseline();
+      const dirty = [];
+      GLOBAL_DRAWER_FIELDS.forEach(f => {
+        const cur = Number(APP.macro[f.key]);
+        const ref = Number(base.macro[f.key]);
+        if (Number.isFinite(cur) && Number.isFinite(ref) && Math.abs(cur - ref) > 1e-4) {
+          dirty.push(f.key);
+        }
+      });
+      return dirty;
+    }
+
+    function countTotalCustomChanges() {
+      if (APP.simulation) return 0;
+      const base = getLatestBaseline();
+      let count = getDirtyMacroKeys().length;
+      APP.techStocks.forEach((s, idx) => {
+        const ref = base.techStocks[idx];
+        if (!ref) return;
+        if (Math.abs(Number(s.close) - Number(ref.close)) > 1e-3 || Math.abs(Number(s.low52) - Number(ref.low52)) > 1e-3 || Math.abs(Number(s.high52) - Number(ref.high52)) > 1e-3) {
+          count++;
+        }
+      });
+      ['advPct', 'turnoverTrillion', 'hs300Pe', 'marginBalTrillion'].forEach(k => {
+        if (Math.abs(Number(APP.ashare.metrics[k]) - Number(base.ashare.metrics[k])) > 1e-3) count++;
+      });
+      Object.keys(CRYPTO_SCENARIOS.live).forEach(k => {
+        if (APP.cryptoScores[k] !== CRYPTO_SCENARIOS.live[k]) count++;
+      });
+      return count;
+    }
+
+    function captureMutableState() {
+      return JSON.parse(JSON.stringify({
+        macro: APP.macro,
+        polyMeetings: APP.polyMeetings,
+        ashare: APP.ashare,
+        dividendCfg: APP.dividendCfg,
+        etf513530Cfg: APP.etf513530Cfg,
+        techStocks: APP.techStocks,
+        cryptoScores: APP.cryptoScores,
+        cryptoScenario: APP.cryptoScenario,
+        cnBondScenario: APP.cnBondScenario,
+        simulation: APP.simulation
+      }));
+    }
+
+    function restoreMutableState(snap) {
+      if (!snap) return;
+      APP.macro = JSON.parse(JSON.stringify(snap.macro));
+      APP.polyMeetings = JSON.parse(JSON.stringify(snap.polyMeetings));
+      APP.ashare = JSON.parse(JSON.stringify(snap.ashare));
+      APP.dividendCfg = JSON.parse(JSON.stringify(snap.dividendCfg));
+      if (snap.etf513530Cfg) APP.etf513530Cfg = JSON.parse(JSON.stringify(snap.etf513530Cfg));
+      APP.techStocks = JSON.parse(JSON.stringify(snap.techStocks));
+      APP.cryptoScores = JSON.parse(JSON.stringify(snap.cryptoScores));
+      APP.cryptoScenario = snap.cryptoScenario || 'live';
+      APP.cnBondScenario = snap.cnBondScenario || 'baseline';
+      APP.simulation = snap.simulation || null;
+      if (!APP.simulation) LIVE_BACKUP = null;
+    }
+
+    function pushUndo(label) {
+      UNDO_STACK.push({ label, state: captureMutableState() });
+      if (UNDO_STACK.length > 12) UNDO_STACK.shift();
+    }
+
+    function popUndo() {
+      if (!UNDO_STACK.length) return false;
+      const item = UNDO_STACK.pop();
+      restoreMutableState(item.state);
+      if (!APP.simulation) saveAppState();
+      renderShellAndActiveView();
+      showToast(`已撤销：${item.label}`);
       return true;
+    }
+
+    // Isolated Sandbox Simulation Mode (never pollutes live localStorage)
+    function enterSimulation(domain, key, label, mutateFn) {
+      // Clicking the already-active simulation toggles it OFF ("再按能收回")
+      if (APP.simulation && APP.simulation.domain === domain && APP.simulation.key === key) {
+        exitSimulation(true);
+        return false;
+      }
+      pushUndo(`切入「${label}」`);
+      if (!APP.simulation) {
+        LIVE_BACKUP = captureMutableState();
+      } else if (LIVE_BACKUP) {
+        // Start clean from real live state before applying another scenario
+        restoreMutableState(LIVE_BACKUP);
+      }
+      mutateFn();
+      APP.simulation = { domain, key, label };
+      renderShellAndActiveView();
+      showToast(`已进入「${label}」模拟推演（不覆盖实盘）`, { undo: true, duration: 5500 });
+      return true;
+    }
+
+    function exitSimulation(withToast = true) {
+      if (!APP.simulation) return;
+      const prevLabel = APP.simulation.label;
+      pushUndo(`退出「${prevLabel}」`);
+      if (LIVE_BACKUP) {
+        restoreMutableState(LIVE_BACKUP);
+        LIVE_BACKUP = null;
+      } else {
+        const base = getLatestBaseline();
+        APP.macro = base.macro;
+        APP.ashare = base.ashare;
+        APP.cryptoScores = base.cryptoScores;
+        APP.cryptoScenario = 'live';
+        APP.cnBondScenario = 'baseline';
+        APP.simulation = null;
+      }
+      saveAppState();
+      renderShellAndActiveView();
+      if (withToast) showToast(`已退出「${prevLabel}」，恢复实盘数据`, { undo: true, duration: 4500 });
+    }
+
+    function isUserActivelyEditing() {
+      const ae = document.activeElement;
+      return Boolean(ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA'));
     }
 
     async function hydrateFromServerSnapshot(force = false) {
@@ -1711,19 +2102,71 @@
         const remoteUtc = (snap.meta && snap.meta.updatedAtUtc) ? String(snap.meta.updatedAtUtc) : '';
         const isNewer = Boolean(remoteUtc && remoteUtc !== LAST_SERVER_SNAPSHOT_UTC);
         if (force || !hasSaved || isNewer) {
+          // Do not yank focus if the user is mid-typing during background startup fetch
+          if (!force && isUserActivelyEditing()) {
+            PENDING_SERVER_SNAPSHOT = snap;
+            showToast(`云端有新快照 (${snap.meta && snap.meta.updatedAtCst ? snap.meta.updatedAtCst.slice(5, 16) : '最新'})`, {
+              actionLabel: '立即应用',
+              onAction: () => {
+                if (PENDING_SERVER_SNAPSHOT) {
+                  applyServerSnapshot(PENDING_SERVER_SNAPSHOT);
+                  PENDING_SERVER_SNAPSHOT = null;
+                  saveAppState();
+                  renderShellAndActiveView();
+                  showToast('已平滑应用最新云端快照');
+                }
+              },
+              duration: 8000
+            });
+            return { applied: false, snap };
+          }
           applyServerSnapshot(snap);
           saveAppState();
           renderShellAndActiveView();
           return { applied: true, snap };
         }
-        // Keep static series (VIX / ETF) hydrated in memory without overriding user's manual calibration
+        // Keep static series hydrated in memory without overriding user's manual calibration
         if (Array.isArray(snap.vixSeries) && snap.vixSeries.length >= 5) {
           US_VIX_SERIES.splice(0, US_VIX_SERIES.length, ...snap.vixSeries);
         }
+        syncGlobalDrawerInputs();
         return { applied: false, snap };
       } catch (e) {
         return null;
       }
+    }
+
+    // URL Hash Navigation Sync (#domain/sub)
+    const VALID_TABS = ['overview', 'usmacro', 'cnmarket', 'dividend', 'techfib', 'goldcrypto'];
+    function syncHashFromApp() {
+      let suffix = '';
+      if (APP.activeTab === 'usmacro') suffix = APP.subTabs.usmacro;
+      else if (APP.activeTab === 'cnmarket') suffix = APP.subTabs.cnmarket;
+      else if (APP.activeTab === 'dividend') suffix = APP.subTabs.dividend;
+      else if (APP.activeTab === 'techfib') suffix = APP.selectedTech;
+      else if (APP.activeTab === 'goldcrypto') suffix = APP.subTabs.goldcrypto;
+      const nextHash = suffix ? `#${APP.activeTab}/${suffix}` : `#${APP.activeTab}`;
+      if (window.location.hash !== nextHash) {
+        try { history.replaceState(null, '', nextHash); } catch (e) {}
+      }
+    }
+
+    function applyHashToApp() {
+      const raw = (window.location.hash || '').replace(/^#/, '').trim();
+      if (!raw) return false;
+      const parts = raw.split('/');
+      const tab = parts[0];
+      const sub = parts[1] ? decodeURIComponent(parts[1]) : '';
+      if (!VALID_TABS.includes(tab)) return false;
+      APP.activeTab = tab;
+      if (sub) {
+        if (tab === 'usmacro' && ['charts', 'polymarket', 'table18'].includes(sub)) APP.subTabs.usmacro = sub;
+        else if (tab === 'cnmarket' && ['bond', 'ashare'].includes(sub)) APP.subTabs.cnmarket = sub;
+        else if (tab === 'dividend' && ['screener', 'etf513530'].includes(sub)) APP.subTabs.dividend = sub;
+        else if (tab === 'techfib' && APP.techStocks.some(x => x.symbol === sub)) APP.selectedTech = sub;
+        else if (tab === 'goldcrypto' && ['gold', 'crypto'].includes(sub)) APP.subTabs.goldcrypto = sub;
+      }
+      return true;
     }
 
     function loadAppState() {
@@ -1735,6 +2178,10 @@
         if (typeof saved.lastServerSnapshotUtc === 'string') LAST_SERVER_SNAPSHOT_UTC = saved.lastServerSnapshotUtc;
         if (saved.theme === 'dark' || saved.theme === 'light') APP.theme = saved.theme;
         if (typeof saved.sidebarCollapsed === 'boolean') APP.sidebarCollapsed = saved.sidebarCollapsed;
+        if (typeof saved.ribbonHidden === 'boolean') APP.ribbonHidden = saved.ribbonHidden;
+        if (saved.activeTab && VALID_TABS.includes(saved.activeTab)) APP.activeTab = saved.activeTab;
+        if (saved.subTabs && typeof saved.subTabs === 'object') APP.subTabs = Object.assign({}, APP.subTabs, saved.subTabs);
+        if (typeof saved.selectedTech === 'string') APP.selectedTech = saved.selectedTech;
         if (saved.macro) APP.macro = Object.assign({}, BASE_MACRO, saved.macro);
         if (Array.isArray(saved.polyMeetings) && saved.polyMeetings.length === 4) APP.polyMeetings = saved.polyMeetings;
         if (saved.ashare && saved.ashare.metrics) {
@@ -1751,11 +2198,17 @@
     }
 
     function saveAppState() {
+      // Never overwrite real live data in localStorage while exploring a scenario simulation
+      if (APP.simulation) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           lastServerSnapshotUtc: LAST_SERVER_SNAPSHOT_UTC,
           theme: APP.theme,
           sidebarCollapsed: APP.sidebarCollapsed,
+          ribbonHidden: APP.ribbonHidden,
+          activeTab: APP.activeTab,
+          subTabs: APP.subTabs,
+          selectedTech: APP.selectedTech,
           macro: APP.macro,
           polyMeetings: APP.polyMeetings,
           ashare: APP.ashare,
@@ -2062,7 +2515,7 @@
 
       const total = +(weightedSum / 2).toFixed(1);
       let stateKey = 'rebound', title = '反弹受阻 · 周初震荡待决', badge = 'badge-amber', light = 'amber';
-      let sub = `DXY ${mac.dxy.toFixed(2)} 与 10Y 实际利率 +${realRate.toFixed(2)}% 压制反转，待 ETF 连续流入与 12/23 PCE 定向`;
+      let sub = `DXY ${mac.dxy.toFixed(2)} 与 10Y 实际利率 +${realRate.toFixed(2)}% 压制反转，待 ETF 连续流入与宏观通胀定向`;
       if (total < -55) {
         stateKey = 'down'; title = '主跌浪 · 避险严控仓位'; badge = 'badge-red'; light = 'red';
         sub = '资金与宏观流动性共振走弱，谨防二次去杠杆踩踏';
@@ -2120,13 +2573,84 @@
       };
     }
 
-    function showToast(msg) {
+    function showToast(msg, opts) {
       const el = document.getElementById('globalToast');
       if (!el) return;
-      el.textContent = msg;
+      el.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      span.style.flex = '1';
+      el.appendChild(span);
+
+      const duration = (opts && opts.duration) ? opts.duration : (opts && (opts.undo || opts.onAction) ? 6000 : 3400);
+      if (opts && opts.undo) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toast-action-btn';
+        btn.textContent = '撤销';
+        btn.addEventListener('click', () => {
+          el.classList.remove('show');
+          clearTimeout(el._timer);
+          popUndo();
+        });
+        el.appendChild(btn);
+      } else if (opts && opts.actionLabel && typeof opts.onAction === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toast-action-btn';
+        btn.textContent = opts.actionLabel;
+        btn.addEventListener('click', () => {
+          el.classList.remove('show');
+          clearTimeout(el._timer);
+          opts.onAction();
+        });
+        el.appendChild(btn);
+      }
+
       el.classList.add('show');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove('show'), 3400);
+      el._timer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    async function copyTextReliable(text, successMsg, fallbackTitle) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        if (ok) {
+          showToast(successMsg);
+          return true;
+        }
+      } catch (e) {}
+      openModal(`
+        <div class="card-head">
+          <span class="card-title">${fallbackTitle || '请复制以下文本'}</span>
+          <button type="button" class="btn btn-sm" id="btnCloseCopyMdl">✕</button>
+        </div>
+        <textarea id="fallbackCopyArea" class="num" style="width:100%;height:180px;padding:10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-subtle);color:var(--ink-primary);font-size:12px;">${text.replace(/</g, '&lt;')}</textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+          <button type="button" class="btn btn-primary" id="btnDoneCopyMdl">关闭</button>
+        </div>
+      `);
+      const area = document.getElementById('fallbackCopyArea');
+      if (area) { area.focus(); area.select(); }
+      const b1 = document.getElementById('btnCloseCopyMdl');
+      const b2 = document.getElementById('btnDoneCopyMdl');
+      if (b1) b1.addEventListener('click', closeModal);
+      if (b2) b2.addEventListener('click', closeModal);
+      return false;
     }
 
     const tipEl = document.getElementById('globalTooltip');
@@ -2139,17 +2663,35 @@
     function moveTip(evt) {
       if (!tipEl || tipEl.style.display === 'none') return;
       const pad = 14;
-      let x = evt.clientX + pad;
-      let y = evt.clientY + pad;
+      const cx = evt.clientX ?? (evt.target && evt.target.getBoundingClientRect ? evt.target.getBoundingClientRect().left + 12 : 100);
+      const cy = evt.clientY ?? (evt.target && evt.target.getBoundingClientRect ? evt.target.getBoundingClientRect().bottom + 8 : 100);
+      let x = cx + pad;
+      let y = cy + pad;
       const rect = tipEl.getBoundingClientRect();
-      if (x + rect.width > window.innerWidth - 10) x = evt.clientX - rect.width - pad;
-      if (y + rect.height > window.innerHeight - 10) y = evt.clientY - rect.height - pad;
+      if (x + rect.width > window.innerWidth - 10) x = cx - rect.width - pad;
+      if (y + rect.height > window.innerHeight - 10) y = cy - rect.height - pad;
       tipEl.style.left = Math.max(8, x) + 'px';
       tipEl.style.top = Math.max(8, y) + 'px';
     }
     function hideTip() {
       if (tipEl) tipEl.style.display = 'none';
     }
+
+    // Delegated handler for all inline self-explaining glossary "?" badges
+    document.addEventListener('mouseover', e => {
+      const th = e.target && e.target.closest ? e.target.closest('.term-help[data-tip]') : null;
+      if (th) showTip(e, th.getAttribute('data-tip'));
+    });
+    document.addEventListener('mousemove', e => {
+      if (e.target && e.target.closest && e.target.closest('.term-help[data-tip]')) moveTip(e);
+    });
+    document.addEventListener('mouseout', e => {
+      if (e.target && e.target.closest && e.target.closest('.term-help[data-tip]')) hideTip();
+    });
+    document.addEventListener('click', e => {
+      const th = e.target && e.target.closest ? e.target.closest('.term-help[data-tip]') : null;
+      if (th) { e.stopPropagation(); showTip(e, th.getAttribute('data-tip')); }
+    });
 
     function openModal(innerHtml) {
       const mask = document.getElementById('sharedModalMask');
@@ -2164,43 +2706,171 @@
       if (e.target.id === 'sharedModalMask') closeModal();
     });
 
-    // Deep-link helper across domains & sub-tabs
+    function openConfirmModal({ title, bodyHtml, confirmText, danger, onConfirm }) {
+      openModal(`
+        <div class="card-head">
+          <span class="card-title">${title}</span>
+          <button type="button" class="btn btn-sm" id="btnCfmClose">✕</button>
+        </div>
+        <div style="font-size:13px;color:var(--ink-secondary);line-height:1.65;margin-bottom:16px;">${bodyHtml}</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn" id="btnCfmCancel">取消</button>
+          <button type="button" class="btn ${danger ? '' : 'btn-primary'}" id="btnCfmOk" style="${danger ? 'background:var(--red-main);border-color:var(--red-main);color:#FFF;font-weight:700;' : ''}">${confirmText || '确认'}</button>
+        </div>
+      `);
+      document.getElementById('btnCfmClose').addEventListener('click', closeModal);
+      document.getElementById('btnCfmCancel').addEventListener('click', closeModal);
+      document.getElementById('btnCfmOk').addEventListener('click', () => {
+        closeModal();
+        if (typeof onConfirm === 'function') onConfirm();
+      });
+    }
+
+    function openDataHealthModal() {
+      const isOffline = window.location.protocol === 'file:';
+      const meta = SERVER_SNAPSHOT && SERVER_SNAPSHOT.meta ? SERVER_SNAPSHOT.meta : null;
+      const okList = meta && Array.isArray(meta.sourcesOk) ? meta.sourcesOk : [];
+      const failList = meta && Array.isArray(meta.sourcesFailed) ? meta.sourcesFailed : [];
+      const fresh = meta && meta.updatedAtUtc ? formatRelativeFreshness(meta.updatedAtUtc) : '';
+      const dirtyKeys = getDirtyMacroKeys();
+      const autoFields = GLOBAL_DRAWER_FIELDS.filter(f => f.src === 'auto').map(f => f.label).join('、');
+      const manualFields = GLOBAL_DRAWER_FIELDS.filter(f => f.src === 'manual').map(f => f.label).join('、');
+
+      openModal(`
+        <div class="card-head">
+          <span class="card-title">📡 数据源鲜度、自动更新与口径健康面板</span>
+          <button type="button" class="btn btn-sm" id="btnHealthClose">✕</button>
+        </div>
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="kpi-tile">
+            <div class="kpi-label">运行环境</div>
+            <div class="kpi-val" style="font-size:16px;">${isOffline ? '本地离线单文件' : 'GitHub Pages 在线'}</div>
+            <div class="kpi-foot">${meta ? (meta.runner === 'github-actions' ? 'GitHub Actions 托管刷新' : '本地快照生成') : '内置核验基准'}</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">云端最近同步</div>
+            <div class="kpi-val num" style="font-size:15px;">${meta ? meta.updatedAtCst : '2026-12-21 基准'}</div>
+            <div class="kpi-foot">${fresh ? `距今 ${fresh}` : '交易日 08:30 / 18:30 自动执行'}</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">本地校准状态</div>
+            <div class="kpi-val" style="font-size:16px;color:${APP.simulation ? 'var(--amber-main)' : dirtyKeys.length ? 'var(--brand-blue)' : 'var(--green-main)'};">
+              ${APP.simulation ? '模拟推演中' : dirtyKeys.length ? `已改 ${dirtyKeys.length} 项锚点` : '与实盘完全一致'}
+            </div>
+            <div class="kpi-foot">${APP.simulation ? APP.simulation.label : '所有修改自动保存在浏览器本地'}</div>
+          </div>
+        </div>
+        ${okList.length ? `
+          <div style="margin-bottom:12px;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--green-main);">✓ 本期自动抓取成功（${okList.length} 组）</div>
+            <div class="pill-bar">${okList.map(x => `<span class="badge badge-green">${x}</span>`).join('')}</div>
+          </div>
+        ` : ''}
+        ${failList.length ? `
+          <div style="margin-bottom:12px;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--red-main);">⚠ 本期降级保留上次有效值（${failList.length} 组）</div>
+            <div class="pill-bar">${failList.map(x => `<span class="badge badge-red">${x}</span>`).join('')}</div>
+          </div>
+        ` : ''}
+        <div class="callout" style="margin-bottom:12px;font-size:12px;">
+          <div><strong>自动定时刷新项（无需操心）：</strong>${autoFields}，以及 A股四大宽基/成交额/涨跌家数、Cboe VIX 14日走势、Polymarket 4次FOMC概率、513530 ETF 与 7 只核心科技收盘价。</div>
+          <div style="margin-top:6px;"><strong>低频研报/非公开口径（如需更新可手动校准）：</strong>${manualFields}、A股两融余额、A+H 36股基本面股息池。</div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+          ${!isOffline ? '<button type="button" class="btn btn-primary" id="btnHealthRefresh">⟳ 立即检查并刷新</button>' : ''}
+          <button type="button" class="btn" id="btnHealthOk">知道了</button>
+        </div>
+      `);
+      document.getElementById('btnHealthClose').addEventListener('click', closeModal);
+      document.getElementById('btnHealthOk').addEventListener('click', closeModal);
+      const bRef = document.getElementById('btnHealthRefresh');
+      if (bRef) bRef.addEventListener('click', () => { closeModal(); runGlobalLiveSync(); });
+    }
+
+    // Preserve local UI context (<details> open state, horizontal table scroll, active input focus) across partial/full re-renders
+    function preserveViewContext(sectionEl, renderFn) {
+      if (!sectionEl) { renderFn(); return; }
+      const detailStates = Array.from(sectionEl.querySelectorAll('details.disclosure')).map(d => d.open);
+      const tableScrolls = Array.from(sectionEl.querySelectorAll('.table-wrap')).map(t => t.scrollLeft);
+      const ae = document.activeElement;
+      const focusState = (ae && sectionEl.contains(ae) && ae.id)
+        ? { id: ae.id, start: ae.selectionStart, end: ae.selectionEnd }
+        : null;
+
+      renderFn();
+
+      if (detailStates.length > 0) {
+        const nextDetails = sectionEl.querySelectorAll('details.disclosure');
+        if (nextDetails.length === detailStates.length) {
+          nextDetails.forEach((d, idx) => { d.open = detailStates[idx]; });
+        }
+      }
+      if (tableScrolls.length > 0) {
+        const nextTables = sectionEl.querySelectorAll('.table-wrap');
+        if (nextTables.length === tableScrolls.length) {
+          nextTables.forEach((t, idx) => { if (tableScrolls[idx] > 0) t.scrollLeft = tableScrolls[idx]; });
+        }
+      }
+      if (focusState) {
+        const nextEl = document.getElementById(focusState.id);
+        if (nextEl && typeof nextEl.focus === 'function') {
+          nextEl.focus({ preventScroll: true });
+          if (typeof focusState.start === 'number' && typeof nextEl.setSelectionRange === 'function') {
+            try { nextEl.setSelectionRange(focusState.start, focusState.end); } catch (e) {}
+          }
+        }
+      }
+    }
+
+    // Deep-link helper across domains & sub-tabs with scroll memory + URL Hash sync
     window.jumpToDomain = function(tab, opts) {
+      if (APP.activeTab) SCROLL_POS[APP.activeTab] = window.scrollY || 0;
+      const isDeepLink = Boolean(opts && (opts.subKey || opts.techSymbol));
       APP.activeTab = tab;
       if (opts) {
         if (opts.subKey && opts.subVal) APP.subTabs[opts.subKey] = opts.subVal;
         if (opts.techSymbol) APP.selectedTech = opts.techSymbol;
       }
+      saveAppState();
+      syncHashFromApp();
       renderShellAndActiveView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (isDeepLink) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const savedY = SCROLL_POS[tab] || 0;
+        window.scrollTo({ top: savedY, behavior: 'auto' });
+      }
     };
 
     /* ----------------------- TOP MACRO RIBBON & SIDEBAR ----------------------- */
     function renderMacroRibbon(usMod, cnBond, ashareMod, goldMod) {
       const m = APP.macro;
       const ribbon = document.getElementById('macroRibbon');
+      ribbon.classList.toggle('is-hidden', Boolean(APP.ribbonHidden));
+      const ml = document.getElementById('menuRibbonLabel');
+      if (ml) ml.textContent = APP.ribbonHidden ? '↕ 显示顶部宏观锚条' : '↕ 隐藏顶部宏观锚条';
       ribbon.innerHTML = `
         <div class="macro-track">
           <span class="track-tag us">全球美元锚</span>
           <span class="anchor-item" onclick="jumpToDomain('usmacro',{subKey:'usmacro',subVal:'charts'})" title="点击查看美股宏观与流动性">
             <span class="k">10Y美债</span><span class="v num ${m.dgs10 >= 4.8 ? 'is-red' : ''}">${m.dgs10.toFixed(2)}%</span>
           </span>
-          <span class="anchor-item" onclick="jumpToDomain('goldcrypto',{subKey:'goldcrypto',subVal:'gold'})" title="10Y名义美债 - 10Y盈亏平衡通胀">
+          <span class="anchor-item" onclick="jumpToDomain('goldcrypto',{subKey:'goldcrypto',subVal:'gold'})" title="10Y名义美债 − 10Y盈亏平衡通胀">
             <span class="k">实际利率</span><span class="v num ${goldMod.realRate >= 2.0 ? 'is-red' : ''}">+${goldMod.realRate.toFixed(2)}%</span>
           </span>
           <span class="anchor-item" onclick="jumpToDomain('usmacro',{subKey:'usmacro',subVal:'polymarket'})" title="点击查看Polymarket 4次FOMC会议概率">
             <span class="k">1月+25bp</span><span class="v num ${usMod.janHike >= 75 ? 'is-red' : 'is-amber'}">${usMod.janHike}%</span>
           </span>
-          <span class="anchor-item" onclick="jumpToDomain('usmacro',{subKey:'usmacro',subVal:'polymarket'})">
+          <span class="anchor-item" onclick="jumpToDomain('usmacro',{subKey:'usmacro',subVal:'polymarket'})" title="联储票委加权鹰鸽分值（> +2.5 为强鹰区间）">
             <span class="k">联储鹰鸽</span><span class="v num ${m.fedHawk >= 2.5 ? 'is-red' : ''}">${m.fedHawk >= 0 ? '+' : ''}${m.fedHawk.toFixed(2)}</span>
           </span>
-          <span class="anchor-item" onclick="jumpToDomain('usmacro',{subKey:'usmacro',subVal:'charts'})">
-            <span class="k">DLI流动性</span><span class="v num ${m.dli > 67 ? 'is-red' : 'is-amber'}">${m.dli}/100</span>
+          <span class="anchor-item" onclick="jumpToDomain('usmacro',{subKey:'usmacro',subVal:'charts'})" title="美元流动性指数（>67 紧缩红警）">
+            <span class="k">DLI</span><span class="v num ${m.dli > 67 ? 'is-red' : 'is-amber'}">${m.dli}/100</span>
           </span>
-          <span class="anchor-item" onclick="jumpToDomain('usmacro',{subKey:'usmacro',subVal:'charts'})">
+          <span class="anchor-item" onclick="jumpToDomain('usmacro',{subKey:'usmacro',subVal:'charts'})" title="日元汇率（<152 套息平仓 / >163 干预红线）">
             <span class="k">USD/JPY</span><span class="v num ${m.usdjpy >= 160 ? 'is-amber' : ''}">${m.usdjpy.toFixed(2)}</span>
           </span>
-          <span class="anchor-item" onclick="jumpToDomain('usmacro',{subKey:'usmacro',subVal:'charts'})">
+          <span class="anchor-item" onclick="jumpToDomain('usmacro',{subKey:'usmacro',subVal:'charts'})" title="Cboe VIX 恐慌波动率（<20 温和区）">
             <span class="k">VIX</span><span class="v num ${m.vix < 20 ? 'is-green' : 'is-amber'}">${m.vix.toFixed(2)}</span>
           </span>
         </div>
@@ -2210,16 +2880,16 @@
           <span class="anchor-item" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'bond'})" title="点击查看中国债市与信用利差">
             <span class="k">10Y中债</span><span class="v num is-green">${m.cgb10y.toFixed(3)}%</span>
           </span>
-          <span class="anchor-item" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'bond'})">
+          <span class="anchor-item" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'bond'})" title="中国 30Y 国债无风险锚">
             <span class="k">30Y中债</span><span class="v num is-green">${m.cgb30y.toFixed(3)}%</span>
           </span>
-          <span class="anchor-item" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'ashare'})" title="沪深300盈利收益率 - 10Y中债">
+          <span class="anchor-item" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'ashare'})" title="沪深300盈利收益率 − 10Y中债">
             <span class="k">沪深300 ERP</span><span class="v num ${ashareMod.erp >= 5.8 ? 'is-green' : ''}">${ashareMod.erp.toFixed(2)}%</span>
           </span>
-          <span class="anchor-item" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'ashare'})">
+          <span class="anchor-item" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'ashare'})" title="离岸人民币汇率">
             <span class="k">USD/CNH</span><span class="v num">${m.usdcnh.toFixed(4)}</span>
           </span>
-          <span class="anchor-item" onclick="jumpToDomain('dividend',{subKey:'dividend',subVal:'screener'})">
+          <span class="anchor-item" onclick="jumpToDomain('dividend',{subKey:'dividend',subVal:'screener'})" title="恒生沪深港通 AH 股溢价指数">
             <span class="k">AH溢价</span><span class="v num">${m.ahPremium.toFixed(1)}</span>
           </span>
         </div>
@@ -2237,8 +2907,8 @@
         { id: 'goldcrypto', idx: '06', title: '黄金与数字货币拐点', sub: `黄金${goldMod.level}(${goldMod.total}分) · 加密${cryptoMod.total}`, dot: goldMod.light }
       ];
       const nav = document.getElementById('mainNavList');
-      nav.innerHTML = items.map(it => `
-        <button type="button" class="nav-btn ${APP.activeTab === it.id ? 'active' : ''}" onclick="jumpToDomain('${it.id}')" title="${it.title}">
+      nav.innerHTML = items.map((it, i) => `
+        <button type="button" class="nav-btn ${APP.activeTab === it.id ? 'active' : ''}" data-navtab="${it.id}" onclick="jumpToDomain('${it.id}')" title="${it.title} (快捷键 ${i + 1})">
           <span class="nav-idx num">${it.idx}</span>
           <span class="nav-body">
             <span class="nav-text">
@@ -2249,13 +2919,22 @@
           </span>
         </button>
       `).join('');
+      if (window.innerWidth <= 920) {
+        const activeBtn = nav.querySelector('.nav-btn.active');
+        if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+          activeBtn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+        }
+      }
     }
 
     function buildGlobalCalibrationDrawer() {
       const grid = document.getElementById('globalDrawerGrid');
       grid.innerHTML = GLOBAL_DRAWER_FIELDS.map(f => `
-        <div class="drawer-field">
-          <label for="gfield-${f.key}">${f.label}</label>
+        <div class="drawer-field" data-dfield="${f.key}">
+          <div class="drawer-field-top">
+            <label for="gfield-${f.key}">${f.label}</label>
+            <span class="field-src-tag ${f.src}" data-dtag="${f.key}">${f.src === 'auto' ? '自动' : '低频'}</span>
+          </div>
           <input type="number" class="num" id="gfield-${f.key}" data-gkey="${f.key}" step="${f.step}" value="${APP.macro[f.key]}" />
         </div>
       `).join('');
@@ -2264,9 +2943,11 @@
           const k = inp.getAttribute('data-gkey');
           const v = parseFloat(inp.value);
           if (Number.isFinite(v)) {
+            if (APP.simulation) {
+              APP.simulation = null;
+              LIVE_BACKUP = null;
+            }
             APP.macro[k] = v;
-            APP.macro.timestampLabel = `手动全局联动校准（${new Date().toLocaleTimeString('zh-CN', { hour12: false })}）`;
-            document.getElementById('globalSyncDot').className = 'status-dot custom';
             saveAppState();
             renderShellAndActiveView(true);
           }
@@ -2275,13 +2956,84 @@
     }
 
     function syncGlobalDrawerInputs() {
+      const dirtyKeys = new Set(getDirtyMacroKeys());
+      const totalChanges = countTotalCustomChanges();
+
       document.querySelectorAll('#globalDrawerGrid input[data-gkey]').forEach(inp => {
         const k = inp.getAttribute('data-gkey');
         if (document.activeElement !== inp && APP.macro[k] !== undefined) {
           inp.value = APP.macro[k];
         }
+        const wrap = inp.closest('.drawer-field');
+        const tag = wrap ? wrap.querySelector(`[data-dtag="${k}"]`) : null;
+        const metaF = GLOBAL_DRAWER_FIELDS.find(x => x.key === k);
+        const isMod = dirtyKeys.has(k) && !APP.simulation;
+        if (wrap) wrap.classList.toggle('is-modified', isMod);
+        if (tag && metaF) {
+          tag.className = 'field-src-tag ' + (isMod ? 'dirty' : metaF.src);
+          tag.textContent = isMod ? '已改' : (metaF.src === 'auto' ? '自动' : '低频');
+        }
       });
-      document.getElementById('globalSyncLabel').textContent = APP.macro.timestampLabel;
+
+      // Sync Topbar Dirty Badge, Drawer Button Active State & Reset Availability
+      const badge = document.getElementById('dirtyCountBadge');
+      if (badge) {
+        badge.style.display = totalChanges > 0 ? 'inline-flex' : 'none';
+        badge.textContent = String(totalChanges);
+      }
+      const resetBtn = document.getElementById('btnResetAll');
+      if (resetBtn) {
+        const canReset = totalChanges > 0 || Boolean(APP.simulation);
+        resetBtn.disabled = !canReset;
+        resetBtn.title = canReset ? '恢复为最新实盘基准数据（需二次确认）' : '当前已是最新实盘基准，无需重置';
+      }
+
+      // Sync Global Simulation Banner
+      const simBanner = document.getElementById('simBanner');
+      const simText = document.getElementById('simBannerText');
+      if (simBanner && simText) {
+        simBanner.classList.toggle('open', Boolean(APP.simulation));
+        if (APP.simulation) {
+          simText.textContent = `🧪 当前处于【${APP.simulation.label}】模拟推演 · 非真实实盘数据（您的实盘基准未被修改）`;
+        }
+      }
+
+      // Sync Status Pill with Self-Explaining Freshness
+      const dot = document.getElementById('globalSyncDot');
+      const lbl = document.getElementById('globalSyncLabel');
+      const syncBtn = document.getElementById('btnGlobalLiveSync');
+      const isOffline = window.location.protocol === 'file:';
+      if (syncBtn) {
+        if (isOffline) {
+          syncBtn.textContent = '⟳ 联网同步';
+          syncBtn.title = '当前为本地离线单文件，尝试直连公开行情接口';
+        } else {
+          syncBtn.textContent = '⟳ 刷新';
+          syncBtn.title = '重新拉取最新云端快照并叠加实时盘口 (快捷键 R)';
+        }
+      }
+      if (lbl && dot) {
+        if (APP.simulation) {
+          dot.className = 'status-dot custom';
+          lbl.textContent = `模拟推演：${APP.simulation.label}`;
+        } else if (totalChanges > 0) {
+          dot.className = 'status-dot custom';
+          lbl.textContent = `本地已校准 ${totalChanges} 项 · 基准 ${getSnapTradeDate()}`;
+        } else if (SERVER_SNAPSHOT && SERVER_SNAPSHOT.meta) {
+          const m = SERVER_SNAPSHOT.meta;
+          const fresh = formatRelativeFreshness(m.updatedAtUtc);
+          const okN = Array.isArray(m.sourcesOk) ? m.sourcesOk.length : 0;
+          const failN = Array.isArray(m.sourcesFailed) ? m.sourcesFailed.length : 0;
+          dot.className = failN > 0 ? 'status-dot custom' : 'status-dot';
+          lbl.textContent = `云端已同步 · ${m.updatedAtCst.slice(5, 16)}${fresh ? ' (' + fresh + ')' : ''} · ${okN}源正常`;
+        } else if (isOffline) {
+          dot.className = 'status-dot';
+          lbl.textContent = `离线单文件模式 · 基准 ${getSnapTradeDate()}`;
+        } else {
+          dot.className = 'status-dot';
+          lbl.textContent = APP.macro.timestampLabel;
+        }
+      }
     }
 
     /* ==========================================================================
@@ -2298,19 +3050,29 @@
       const techEvaluated = APP.techStocks.map(s => ({ s, fib: calcTechFib(s) }));
       const techDipList = techEvaluated.filter(x => x.fib.cat === 'dip');
       const techWatchList = techEvaluated.filter(x => x.fib.cat === 'watch');
+      const tcStock = APP.techStocks.find(x => x.symbol === '00700.HK');
+      const googlStock = APP.techStocks.find(x => x.symbol === 'GOOGL');
+      const nvdaStock = APP.techStocks.find(x => x.symbol === 'NVDA');
+      const intcStock = APP.techStocks.find(x => x.symbol === 'INTC');
+      const tcBufPct = (((tcStock.close - 333) / 333) * 100).toFixed(2);
+      const btcDevPct = (((m.btcPrice - 39164) / 39164) * 100).toFixed(1);
+      const techHeadline = techDipList.length
+        ? `${techDipList.map(x => x.s.symbol.replace('.HK', '')).join(' / ')} 处低吸带`
+        : '全员偏离深度低吸区 · 严守挂单';
+      const snapDateStr = getSnapTradeDate();
 
       // Dynamic Left-Side Opportunities & Right-Side Risk Alerts
       const opportunities = [
         {
           tag: '港股科技·深度低吸', badge: 'badge-green',
-          title: `腾讯控股 (00700.HK) 报 HK$${APP.techStocks.find(x=>x.symbol==='00700.HK').close.toFixed(2)}`,
-          desc: `深处近月 78.6% (HK$353.42) 下方低吸区，PE-TTM 11.28x 居 10 年 <1% 极低位，距 333 防线缓冲仅 2.35%`,
+          title: `腾讯控股 (00700.HK) 报 HK$${tcStock.close.toFixed(2)}`,
+          desc: `处于近月 78.6% (HK$353.42) 区间，PE-TTM ${tcStock.pe.toFixed(2)}x 居 10 年低位，距 333 防线缓冲 ${tcBufPct}%`,
           action: () => jumpToDomain('techfib', { techSymbol: '00700.HK' })
         },
         {
           tag: '港股红利·三维共振', badge: 'badge-green',
-          title: `513530 港股通红利ETF 报 ${ETF_513530.price.toFixed(3)} 元（连续12日净申购）`,
-          desc: `紧贴历史大周期 38.2% 黄金支撑 (1.434元)，指数股息率 6.50% 较 10Y 中债超额利差 +${etf513530Spread}%，2026 累计月月分红 0.12 元`,
+          title: `513530 港股通红利ETF 报 ${ETF_513530.price.toFixed(3)} 元（连续净申购）`,
+          desc: `紧贴历史大周期 38.2% 黄金支撑 (1.434元)，指数股息率 6.50% 较 10Y 中债超额利差 +${etf513530Spread}%，全年累计月月分红 0.12 元`,
           action: () => jumpToDomain('dividend', { subKey: 'dividend', subVal: 'etf513530' })
         },
         {
@@ -2327,14 +3089,14 @@
         },
         {
           tag: '美股科技·极低估值锚', badge: 'badge-blue',
-          title: `GOOGL ($${APP.techStocks.find(x=>x.symbol==='GOOGL').close.toFixed(2)}, PE 1%分位) & NVDA ($${APP.techStocks.find(x=>x.symbol==='NVDA').close.toFixed(2)}, PE 4%分位)`,
-          desc: `谷歌仍处 78.6% ($291) 下方等二次回踩；英伟达站上短期 61.8% ($138.59)，遵循不追高纪律锚定回踩阶梯挂单`,
+          title: `GOOGL ($${googlStock.close.toFixed(2)}, PE ${googlStock.pe.toFixed(1)}x) & NVDA ($${nvdaStock.close.toFixed(2)}, PE ${nvdaStock.pe.toFixed(1)}x)`,
+          desc: `谷歌紧盯 78.6% ($291) 回踩承接；英伟达锚定 61.8% ($138.59) / 78.6% ($129.65) 阶梯挂单，严守左侧不追高纪律`,
           action: () => jumpToDomain('techfib', { techSymbol: 'GOOGL' })
         },
         {
           tag: '黄金底仓·筹码极度出清', badge: goldMod.badge,
           title: `现货黄金 $${m.goldPrice.toFixed(2)} · 阶段 ${goldMod.level} (${goldMod.total}/100 分)`,
-          desc: `杠杆参与度仅 ${m.levPct}% 分位（2008年来最低）+ 黄金ETF两周逆势增持 +${m.goldEtf2W}吨 + 央行年购金 935吨封死深跌空间`,
+          desc: `杠杆参与度仅 ${m.levPct}% 分位 + 黄金ETF两周增持 +${m.goldEtf2W}吨 + 央行年购金 935吨封死深跌空间`,
           action: () => jumpToDomain('goldcrypto', { subKey: 'goldcrypto', subVal: 'gold' })
         }
       ];
@@ -2342,26 +3104,26 @@
       const risks = [
         {
           tag: '联储紧缩顶盖·红警', badge: 'badge-red',
-          title: `Polymarket 1月加息25bp概率 ${usMod.janHike}% · 联储鹰鸽 +${m.fedHawk.toFixed(2)}`,
-          desc: `3月续加概率 ${usMod.marHike}%，全年0次降息概率 61%；10Y美债锚定 ${m.dgs10.toFixed(2)}% 将标普远期 ERP 压缩至 +${usMod.fwdErp}%（逼近10%红线）`,
+          title: `Polymarket 1月加息25bp概率 ${usMod.janHike}% · 联储鹰鸽 ${m.fedHawk >= 0 ? '+' : ''}${m.fedHawk.toFixed(2)}`,
+          desc: `3月续加概率 ${usMod.marHike}%；10Y美债锚定 ${m.dgs10.toFixed(2)}% 将标普远期 ERP 压缩至 +${usMod.fwdErp}%（逼近10%红线）`,
           action: () => jumpToDomain('usmacro', { subKey: 'usmacro', subVal: 'polymarket' })
         },
         {
           tag: '美元流动性·红警', badge: m.dli > 67 ? 'badge-red' : 'badge-amber',
-          title: `美元流动性指数 DLI ${m.dli}/100（准备金缓冲仅 11.38%）`,
-          desc: `高于 67 紧缩红线（5Y分位仅 4%），叠加 SOFR-IORB +2bp 转紧，限制美股与加密资产追高赔率`,
+          title: `美元流动性指数 DLI ${m.dli}/100（准备金缓冲 11.38%）`,
+          desc: `${m.dli > 67 ? '高于 67 紧缩红线' : '处于中性观察带'}，叠加隔夜回购边际偏紧，限制美股与加密资产追高赔率`,
           action: () => jumpToDomain('usmacro', { subKey: 'usmacro', subVal: 'charts' })
         },
         {
           tag: '日元套息与干预警戒', badge: m.usdjpy >= 160 ? 'badge-amber' : 'badge-green',
-          title: `日本央行加息至 ${m.bojRate.toFixed(2)}% (7:2) · USD/JPY ${m.usdjpy.toFixed(2)}`,
-          desc: `未给时间表暂缓套息平仓，但汇率逼近 163 财务省干预红线（7月干预位 163.87），警惕双向剧烈波动`,
+          title: `日本央行利率 ${m.bojRate.toFixed(2)}% · USD/JPY ${m.usdjpy.toFixed(2)}`,
+          desc: `汇率${m.usdjpy >= 160 ? '逼近 163 财务省干预红线' : '暂离 163 干预警戒区'}，同时盯紧 152 套息平仓阈值，警惕双向剧烈波动`,
           action: () => jumpToDomain('usmacro', { subKey: 'usmacro', subVal: 'charts' })
         },
         {
           tag: '实际利率抽水·加密受阻', badge: 'badge-amber',
-          title: `10Y 实际利率 +${goldMod.realRate.toFixed(2)}% (98%分位) · 加密拐点分 ${cryptoMod.total}`,
-          desc: `DXY ${m.dxy.toFixed(2)} 强势压制下 BTC ($${Math.round(m.btcPrice).toLocaleString()}) 偏离 78.6% 低吸位 ($39,164) 达 18.3%，待 12/23 PCE 与 ETF 连流验证`,
+          title: `10Y 实际利率 +${goldMod.realRate.toFixed(2)}% · 加密拐点分 ${cryptoMod.total}`,
+          desc: `DXY ${m.dxy.toFixed(2)} 压制下 BTC ($${Math.round(m.btcPrice).toLocaleString()}) 较 78.6% 低吸位 ($39,164) 偏离 ${Number(btcDevPct) >= 0 ? '+' : ''}${btcDevPct}%，待宏观通胀与 ETF 连流验证`,
           action: () => jumpToDomain('goldcrypto', { subKey: 'goldcrypto', subVal: 'crypto' })
         },
         {
@@ -2372,8 +3134,8 @@
         },
         {
           tag: '科技个股破位警示', badge: 'badge-red',
-          title: `英特尔 INTC ($${APP.techStocks.find(x=>x.symbol==='INTC').close.toFixed(2)}) 失守 78.6% 且 PE 为负`,
-          desc: `52周回撤达 80.9%、远低于 MA200 (-33.6%) 且 RSI 未超卖，严防下跌中继，禁止盲目重仓接飞刀`,
+          title: `英特尔 INTC ($${intcStock.close.toFixed(2)}) 失守 78.6% 且 PE 为负`,
+          desc: `距 52 周高点深度回撤且远低于 MA200 ($${intcStock.ma200.toFixed(2)})，严防下跌中继，禁止盲目重仓接飞刀`,
           action: () => jumpToDomain('techfib', { techSymbol: 'INTC' })
         }
       ];
@@ -2383,7 +3145,7 @@
           <div class="domain-title-wrap">
             <h2>
               <span>CIO 跨资产全局总览与信号雷达</span>
-              <span class="badge badge-blue">10 份看板全域联动中枢</span>
+              <span class="badge badge-blue num">数据基准：${snapDateStr}</span>
             </h2>
             <p class="domain-desc">以中美无风险利率与流动性为总锚，一屏统览六大资产业务域红黄绿灯状态、左侧击球机会与宏观风险顶盖。</p>
           </div>
@@ -2396,10 +3158,10 @@
 
         <!-- Global CIO Synthesis Callout -->
         <div class="callout gold">
-          <strong>跨市场核心配置总定调（2026-12-21）：</strong>
-          当前全球处于<strong>“美元端强鹰高实际利率封顶 vs 人民币端极低利率抬升红利与股权安全垫”</strong>的鲜明双轨格局。
-          <strong>海外端</strong>：Polymarket 锁定 2027 年 1 月再加息 25bp（<strong>${usMod.janHike}%</strong>）、联储鹰鸽 <strong>+${m.fedHawk.toFixed(2)}</strong> 与 DLI <strong>${m.dli}/100</strong> 紧缩红警并存，美股三连阳后严禁追高，核心科技股（NVDA/MSFT/AMZN/GOOGL）与黄金/BTC 统一执行<strong>“左侧斐波那契回踩挂单、右侧等 1Y1Y 倒挂或 ETF 连续流入确认”</strong>；
-          <strong>国内与港股端</strong>：10Y/30Y 国债处于 <strong>${m.cgb10y.toFixed(3)}% / ${m.cgb30y.toFixed(3)}%</strong> 历史极低位，A+H 高股息核心池、513530 红利低波 ETF、中短端高等级二永/城投债、以及深度低吸区的腾讯（00700.HK）与 A 股宽基 ERP（<strong>${ashareMod.erp.toFixed(2)}%</strong>）具备极高配置赔率。
+          <strong>跨市场核心配置总定调（${snapDateStr}）：</strong>
+          当前全球处于<strong>“美元端高实际利率封顶 vs 人民币端低利率抬升红利与股权安全垫”</strong>的鲜明双轨格局。
+          <strong>海外端</strong>：Polymarket 1月加息 25bp 概率 <strong>${usMod.janHike}%</strong>、联储鹰鸽 <strong>${m.fedHawk >= 0 ? '+' : ''}${m.fedHawk.toFixed(2)}</strong> 与 DLI ${termHelp('DLI')} <strong>${m.dli}/100</strong> 约束并存，核心科技股（NVDA/MSFT/AMZN/GOOGL）与黄金/BTC 统一执行<strong>“左侧斐波那契回踩挂单、右侧等 1Y1Y 倒挂或 ETF 连续流入确认”</strong>；
+          <strong>国内与港股端</strong>：10Y/30Y 国债处于 <strong>${m.cgb10y.toFixed(3)}% / ${m.cgb30y.toFixed(3)}%</strong> 低位，A+H 高股息核心池、513530 红利低波 ETF、中短端高等级二永/城投债、以及深度低吸区的腾讯（00700.HK）与 A 股宽基 ERP ${termHelp('ERP')}（<strong>${ashareMod.erp.toFixed(2)}%</strong>）具备较高配置赔率。
         </div>
 
         <!-- 6 Business Domain Traffic-Light Cards -->
@@ -2407,11 +3169,11 @@
           <div class="cockpit-card" onclick="jumpToDomain('usmacro')">
             <div>
               <div class="card-head" style="margin-bottom:6px;">
-                <span class="card-title">② 全球宏观与美股流动性</span>
+                <span class="card-title">② 全球宏观与美股流动性 ${termHelp('DLI')}</span>
                 <span class="badge ${usMod.badge}">${usMod.isRed ? '红警 · 紧缩约束' : '琥珀观察'}</span>
               </div>
               <div class="kpi-val num" style="font-size:19px;">DLI ${m.dli}/100 · 1月加息 ${usMod.janHike}%</div>
-              <div class="kpi-foot">标普远期PE ${m.sp500FwdPe}x (35%分位) · 远期ERP +${usMod.fwdErp}% · 日银 ${m.bojRate.toFixed(2)}% (USD/JPY ${m.usdjpy})</div>
+              <div class="kpi-foot">标普远期PE ${m.sp500FwdPe}x · 远期ERP +${usMod.fwdErp}% · 日银 ${m.bojRate.toFixed(2)}% (USD/JPY ${m.usdjpy})</div>
             </div>
             <div style="font-size:12px;color:var(--brand-blue);font-weight:600;">进入 18 项宏观指标、Polymarket 与日银看板 →</div>
           </div>
@@ -2419,7 +3181,7 @@
           <div class="cockpit-card" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'bond'})">
             <div>
               <div class="card-head" style="margin-bottom:6px;">
-                <span class="card-title">③A 中国债市与信用利差</span>
+                <span class="card-title">③A 中国债市与信用利差 ${termHelp('PERP5Y')}</span>
                 <span class="badge ${cnBond.overall.badge}">${cnBond.overall.level === 'green' ? '绿灯 · 信用占优' : '中性防守'}</span>
               </div>
               <div class="kpi-val num" style="font-size:19px;">10Y ${m.cgb10y.toFixed(3)}% · 30Y ${m.cgb30y.toFixed(3)}%</div>
@@ -2431,11 +3193,11 @@
           <div class="cockpit-card" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'ashare'})">
             <div>
               <div class="card-head" style="margin-bottom:6px;">
-                <span class="card-title">③B A股情绪与阶段性底部</span>
+                <span class="card-title">③B A股情绪与阶段性底部 ${termHelp('ERP')}</span>
                 <span class="badge ${ashareMod.zone.badge}">${ashareMod.composite}分 · ${ashareMod.zone.label.split(' · ')[0]}</span>
               </div>
               <div class="kpi-val num" style="font-size:19px;">ERP ${ashareMod.erp.toFixed(2)}% · 建议仓位 ${ashareMod.zone.target}</div>
-              <div class="kpi-foot">沪深300 ${APP.ashare.indices.hs300.price.toFixed(0)} (PB 29%分位) · 成交 ${APP.ashare.metrics.turnoverTrillion}万亿 · 两融 ${APP.ashare.metrics.marginBalTrillion.toFixed(2)}万亿</div>
+              <div class="kpi-foot">沪深300 ${APP.ashare.indices.hs300.price.toFixed(0)} · 成交 ${APP.ashare.metrics.turnoverTrillion}万亿 · 两融 ${APP.ashare.metrics.marginBalTrillion.toFixed(2)}万亿</div>
             </div>
             <div style="font-size:12px;color:var(--brand-blue);font-weight:600;">进入 12 项底部指标与金字塔加仓计算器 →</div>
           </div>
@@ -2447,7 +3209,7 @@
                 <span class="badge badge-green">绿灯 · 长钱吃息核心</span>
               </div>
               <div class="kpi-val num" style="font-size:19px;">A股 ${aDivY.toFixed(2)}% · 港股 ${hkDivY.toFixed(2)}% · 513530 ${ETF_513530.divOfficial}%</div>
-              <div class="kpi-foot">36只精选标的较30Y国债超额 +${Math.round((aDivY-b30)*100)}~+${Math.round((hkDivY-b30)*100)}bp · 513530 贴近大周期38.2%支撑</div>
+              <div class="kpi-foot">36只精选标的较30Y国债超额 +${Math.round((aDivY-b30)*100)}~+${Math.round((hkDivY-b30)*100)}bp · 513530 现价 ${ETF_513530.price.toFixed(3)}元</div>
             </div>
             <div style="font-size:12px;color:var(--brand-blue);font-weight:600;">进入 36 股双税筛选器与 513530 双周期报告 →</div>
           </div>
@@ -2455,10 +3217,10 @@
           <div class="cockpit-card" onclick="jumpToDomain('techfib')">
             <div>
               <div class="card-head" style="margin-bottom:6px;">
-                <span class="card-title">⑤ 核心科技 7 龙头斐波那契</span>
+                <span class="card-title">⑤ 核心科技 7 龙头斐波那契 ${termHelp('FIB_MODE')}</span>
                 <span class="badge ${techDipList.length > 0 ? 'badge-green' : 'badge-amber'}">${techDipList.length}只深低吸 · ${techWatchList.length}只观望</span>
               </div>
-              <div class="kpi-val num" style="font-size:19px;">00700 / GOOGL 低吸带 · NVDA 站61.8%</div>
+              <div class="kpi-val num" style="font-size:19px;">${techHeadline}</div>
               <div class="kpi-foot">整合 NVDA、腾讯、MSFT、AMZN、GOOGL、TSM、INTC 统一回撤雷达与分批挂单器</div>
             </div>
             <div style="font-size:12px;color:var(--brand-blue);font-weight:600;">进入 7 标的横向雷达与多指标共振工作台 →</div>
@@ -2467,11 +3229,11 @@
           <div class="cockpit-card" onclick="jumpToDomain('goldcrypto')">
             <div>
               <div class="card-head" style="margin-bottom:6px;">
-                <span class="card-title">⑥ 黄金全周期与数字货币拐点</span>
+                <span class="card-title">⑥ 黄金全周期与数字货币拐点 ${termHelp('GOLD_L')}</span>
                 <span class="badge ${goldMod.badge}">黄金 ${goldMod.level} · 加密 ${cryptoMod.total}分</span>
               </div>
               <div class="kpi-val num" style="font-size:19px;">XAU $${m.goldPrice.toFixed(0)} · BTC $${Math.round(m.btcPrice).toLocaleString()}</div>
-              <div class="kpi-foot">黄金极低杠杆+ETF流入构筑左侧底(${goldMod.alloc})；加密反弹受阻静待 12/23 PCE</div>
+              <div class="kpi-foot">黄金极低杠杆+ETF流入构筑左侧底(${goldMod.alloc})；加密拐点总分 ${cryptoMod.total} (${cryptoMod.title})</div>
             </div>
             <div style="font-size:12px;color:var(--brand-blue);font-weight:600;">进入黄金 v3.0 六维分析与 BTC/ETH 拐点沙盘 →</div>
           </div>
@@ -3138,11 +3900,11 @@
             </div>
           </div>
 
-          <details class="disclosure" open>
+          <details class="disclosure">
             <summary><span>🔍 四维交叉验证深度研判 & 8 项指标解读与风控边界</span></summary>
             <div class="disclosure-body">
               <div class="callout amber">
-                <strong>四维交叉验证结论：</strong>Polymarket 对 2027-01-27 再加息 25bp 给出 <strong>${usMod.janHike}%</strong> 高确定性、3月续加概率 <strong>${usMod.marHike}%</strong>，直接解释了为何 VIX 虽暴跌至 ${m.vix.toFixed(2)}、标普三连阳，10Y 美债却仍锚定在 <strong>${m.dgs10.toFixed(2)}%</strong> 并将远期 ERP 压缩至 <strong>+${usMod.fwdErp}%</strong>。两处防失控安全阀在于：①1月加息≥50bp概率仅 1%–3% 且 4月起大概率暂停（前置小步收尾而非失控加息）；②日银 7:2 渐进加息未引爆套息平仓。但叠加 DLI <strong>${m.dli}/100</strong> 紧缩红警与 USD/JPY <strong>${m.usdjpy.toFixed(2)}</strong> 逼近 163 干预线，三连阳仍属“强约束下的轧空修复”，严守左侧回踩纪律、忌追高。
+                <strong>四维交叉验证结论：</strong>Polymarket 对 2027-01-27 再加息 25bp 给出 <strong>${usMod.janHike}%</strong> 概率、3月续加概率 <strong>${usMod.marHike}%</strong>，直接解释了为何 VIX 在 ${m.vix.toFixed(2)} 温和区运行，10Y 美债却仍锚定在 <strong>${m.dgs10.toFixed(2)}%</strong> 并将远期 ERP 压缩至 <strong>+${usMod.fwdErp}%</strong>。两处防失控安全阀在于：①1月加息≥50bp概率仅 1%–3% 且 4月起大概率暂停（前置小步收尾而非失控加息）；②日银渐进加息未引爆套息平仓。但叠加 DLI <strong>${m.dli}/100</strong> 与 USD/JPY <strong>${m.usdjpy.toFixed(2)}</strong>，严守左侧回踩纪律、忌追高。
               </div>
               <ol style="margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:var(--ink-secondary);">
                 ${US_CAVEATS_8.map(c => `<li>${c}</li>`).join('')}
@@ -3156,19 +3918,21 @@
       el.querySelectorAll('[data-ussub]').forEach(btn => {
         btn.addEventListener('click', () => {
           APP.subTabs.usmacro = btn.getAttribute('data-ussub');
-          renderUsMacroView(computeUsMacroSummary());
+          saveAppState();
+          syncHashFromApp();
+          preserveViewContext(el, () => renderUsMacroView(computeUsMacroSummary()));
         });
       });
       el.querySelectorAll('[data-polyf]').forEach(btn => {
         btn.addEventListener('click', () => {
           APP.polyFilter = btn.getAttribute('data-polyf');
-          renderUsMacroView(computeUsMacroSummary());
+          preserveViewContext(el, () => renderUsMacroView(computeUsMacroSummary()));
         });
       });
       el.querySelectorAll('[data-ustf]').forEach(btn => {
         btn.addEventListener('click', () => {
           APP.usTableFilter = btn.getAttribute('data-ustf');
-          renderUsMacroView(computeUsMacroSummary());
+          preserveViewContext(el, () => renderUsMacroView(computeUsMacroSummary()));
         });
       });
     }
@@ -3407,8 +4171,8 @@
             <p class="domain-desc">打通无风险利率总锚（10Y/30Y 中债）对城投/二永信用利差及 A 股股债性价比（ERP）、金字塔仓位的实时传导计算。</p>
           </div>
           <div class="subtabs" style="margin-bottom:0;">
-            <button type="button" class="subtab-btn ${sub === 'bond' ? 'active' : ''}" data-cnsub="bond">3A. 中国债市利率与双轨信用利差 (12-21)</button>
-            <button type="button" class="subtab-btn ${sub === 'ashare' ? 'active' : ''}" data-cnsub="ashare">3B. A股投资情绪与阶段性底部监测 (12-21)</button>
+            <button type="button" class="subtab-btn ${sub === 'bond' ? 'active' : ''}" data-cnsub="bond">3A. 中国债市利率与双轨信用利差</button>
+            <button type="button" class="subtab-btn ${sub === 'ashare' ? 'active' : ''}" data-cnsub="ashare">3B. A股投资情绪与阶段性底部监测</button>
           </div>
         </div>
 
@@ -3763,7 +4527,7 @@
               <div class="toolbar-row">
                 <span class="card-title">核心指标情景压力测试（其中 10Y国债 与 AH溢价 全局跨模块联动）</span>
                 <div class="pill-bar">
-                  <button type="button" class="btn btn-sm" id="btnAsPresetBase">恢复 12-21 基准</button>
+                  <button type="button" class="btn btn-sm" id="btnAsPresetBase">恢复最新实盘基准</button>
                   <button type="button" class="btn btn-sm" id="btnAsPresetPanic">模拟：极端恐慌大底 (&lt;20分)</button>
                   <button type="button" class="btn btn-sm" id="btnAsPresetHot">模拟：牛市过热顶部 (&gt;75分)</button>
                 </div>
@@ -3817,39 +4581,51 @@
       el.querySelectorAll('[data-cnsub]').forEach(btn => {
         btn.addEventListener('click', () => {
           APP.subTabs.cnmarket = btn.getAttribute('data-cnsub');
+          saveAppState();
+          syncHashFromApp();
           renderShellAndActiveView();
         });
       });
       el.querySelectorAll('[data-bondscen]').forEach(btn => {
         btn.addEventListener('click', () => {
           const k = btn.getAttribute('data-bondscen');
+          if (k === 'baseline') {
+            if (APP.simulation) {
+              exitSimulation(true);
+            } else {
+              pushUndo('恢复中债实盘基准');
+              const base = getLatestBaseline();
+              ['cgb1y','cgb3y','cgb5y','cgb10y','cgb30y','cdb10y','lgfv3yAA','bankPerp5y','omoRate','dr007','ncd1y'].forEach(f => {
+                APP.macro[f] = base.macro[f];
+              });
+              APP.cnBondScenario = 'baseline';
+              saveAppState();
+              renderShellAndActiveView();
+              showToast(`已恢复中债最新实盘基准 (${getSnapTradeDate()})`, { undo: true });
+            }
+            return;
+          }
           const sc = CN_BOND_SCENARIOS[k];
           if (!sc) return;
-          APP.cnBondScenario = k;
-          ['cgb1y','cgb3y','cgb5y','cgb10y','cgb30y','cdb10y','lgfv3yAA','bankPerp5y','omoRate','dr007','ncd1y'].forEach(f => {
-            APP.macro[f] = sc[f];
+          enterSimulation('cnBond', k, `中债·${sc.label}`, () => {
+            APP.cnBondScenario = k;
+            ['cgb1y','cgb3y','cgb5y','cgb10y','cgb30y','cdb10y','lgfv3yAA','bankPerp5y','omoRate','dr007','ncd1y'].forEach(f => {
+              APP.macro[f] = sc[f];
+            });
           });
-          APP.macro.timestampLabel = `中债情景推演：${sc.label}（已全局同步重算）`;
-          saveAppState();
-          renderShellAndActiveView();
-          showToast(`已切换至「${sc.label}」，A股 ERP 与高股息利差已同步重算`);
         });
       });
       const copyBtn = document.getElementById('btnCopyBondBrief');
       if (copyBtn) {
         copyBtn.addEventListener('click', () => {
           const text = [
-            `【中国债市与股债锚监测简报｜${APP.macro.timestampLabel}】`,
+            `【中国债市与股债锚监测简报｜${getSnapTradeDate()}】`,
             `1. 核心利率：10Y国债 ${d.cgb10y.toFixed(3)}% ｜ 30Y国债 ${d.cgb30y.toFixed(3)}% ｜ 10Y国开 ${d.cdb10y.toFixed(3)}%`,
             `2. 信用/二永：3Y AA城投 ${d.lgfv3yAA.toFixed(3)}% (同期限 ${fmtBp(cnBond.spreadLgfv3y)}) ｜ 5Y大行二永 ${d.bankPerp5y.toFixed(3)}% (同期限 ${fmtBp(cnBond.spreadBank5y)})`,
             `3. 期限与息差：30Y-10Y ${fmtBp(cnBond.spread30y10y)} ｜ 10Y-1Y存单 ${fmtBp(cnBond.spread10yNcd)} ｜ 隐含税率 ${cnBond.impliedTax.toFixed(2)}%`,
             `4. 股债联动：沪深300 ERP ${ashareMod.erp.toFixed(2)}% ｜ A股综合情绪 ${ashareMod.composite} 分 (${ashareMod.zone.label})`
           ].join('\n');
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => showToast('今日中国股债监测简报已复制到剪贴板'));
-          } else {
-            showToast('简报已生成，请使用浏览器复制');
-          }
+          copyTextReliable(text, '今日中国股债监测简报已复制到剪贴板', '中国股债监测简报');
         });
       }
       el.querySelectorAll('.bond-tip-bar').forEach(node => {
@@ -3862,19 +4638,19 @@
       el.querySelectorAll('[data-assub]').forEach(btn => {
         btn.addEventListener('click', () => {
           APP.subTabs.ashareTab = btn.getAttribute('data-assub');
-          renderCnMarketView(computeCnBondModel(), computeAShareModel());
+          preserveViewContext(el, () => renderCnMarketView(computeCnBondModel(), computeAShareModel()));
         });
       });
       el.querySelectorAll('[data-ascat]').forEach(btn => {
         btn.addEventListener('click', () => {
           APP.ashareCat = btn.getAttribute('data-ascat');
-          renderCnMarketView(computeCnBondModel(), computeAShareModel());
+          preserveViewContext(el, () => renderCnMarketView(computeCnBondModel(), computeAShareModel()));
         });
       });
       el.querySelectorAll('[data-aschart]').forEach(btn => {
         btn.addEventListener('click', () => {
           APP.ashareChartMode = btn.getAttribute('data-aschart');
-          renderCnMarketView(computeCnBondModel(), computeAShareModel());
+          preserveViewContext(el, () => renderCnMarketView(computeCnBondModel(), computeAShareModel()));
         });
       });
       el.querySelectorAll('.ashare-pt').forEach(pt => {
@@ -3895,53 +4671,59 @@
           APP.ashare.calcInvested = Number(document.getElementById('inpAsInvested').value) || 0;
           APP.ashare.calcStyle = document.getElementById('selAsStyle').value;
           saveAppState();
-          renderCnMarketView(computeCnBondModel(), computeAShareModel());
+          preserveViewContext(el, () => renderCnMarketView(computeCnBondModel(), computeAShareModel()));
         });
       });
 
-      // Simulator Sliders & Presets
-      const bindAsSlider = (id, setter) => {
+      // Simulator Sliders (instant readout on drag + full recalc on release) & Isolated Presets
+      const bindAsSlider = (id, setter, fmt) => {
         const node = document.getElementById(id);
         if (!node) return;
+        node.addEventListener('input', () => {
+          const val = parseFloat(node.value);
+          const lblStrong = node.previousElementSibling && node.previousElementSibling.querySelector('strong');
+          if (lblStrong && fmt) lblStrong.textContent = fmt(val);
+        });
         node.addEventListener('change', () => {
           setter(parseFloat(node.value));
           saveAppState();
           renderShellAndActiveView();
         });
       };
-      bindAsSlider('rngAsAdv', v => { APP.ashare.metrics.advPct = v; });
-      bindAsSlider('rngAsVol', v => { APP.ashare.metrics.turnoverTrillion = v; });
-      bindAsSlider('rngAsPe', v => { APP.ashare.metrics.hs300Pe = v; });
-      bindAsSlider('rngAsCgb', v => { APP.macro.cgb10y = v; });
-      bindAsSlider('rngAsMargin', v => { APP.ashare.metrics.marginBalTrillion = v; });
-      bindAsSlider('rngAsAh', v => { APP.macro.ahPremium = v; });
+      bindAsSlider('rngAsAdv', v => { APP.ashare.metrics.advPct = v; }, v => `${v.toFixed(1)}%`);
+      bindAsSlider('rngAsVol', v => { APP.ashare.metrics.turnoverTrillion = v; }, v => `${v.toFixed(2)} 万亿`);
+      bindAsSlider('rngAsPe', v => { APP.ashare.metrics.hs300Pe = v; }, v => `${v.toFixed(2)}x`);
+      bindAsSlider('rngAsCgb', v => { APP.macro.cgb10y = v; }, v => `${v.toFixed(3)}%`);
+      bindAsSlider('rngAsMargin', v => { APP.ashare.metrics.marginBalTrillion = v; }, v => `${v.toFixed(2)} 万亿`);
+      bindAsSlider('rngAsAh', v => { APP.macro.ahPremium = v; }, v => `${v.toFixed(2)}`);
 
       const bBase = document.getElementById('btnAsPresetBase');
       if (bBase) bBase.addEventListener('click', () => {
-        APP.ashare.metrics = JSON.parse(JSON.stringify(BASE_ASHARE.metrics));
-        APP.macro.cgb10y = BASE_MACRO.cgb10y;
-        APP.macro.ahPremium = BASE_MACRO.ahPremium;
+        if (APP.simulation) { exitSimulation(true); return; }
+        pushUndo('恢复 A股实盘基准');
+        const base = getLatestBaseline();
+        APP.ashare.metrics = JSON.parse(JSON.stringify(base.ashare.metrics));
+        APP.macro.cgb10y = base.macro.cgb10y;
+        APP.macro.ahPremium = base.macro.ahPremium;
         saveAppState();
         renderShellAndActiveView();
-        showToast('已恢复 A 股 2026-12-21 收盘核验基准');
+        showToast(`已恢复 A股最新实盘基准 (${getSnapTradeDate()})`, { undo: true });
       });
       const bPanic = document.getElementById('btnAsPresetPanic');
       if (bPanic) bPanic.addEventListener('click', () => {
-        Object.assign(APP.ashare.metrics, { advPct: 14.0, turnoverTrillion: 0.62, hs300Pe: 10.6, marginBalTrillion: 1.42 });
-        APP.macro.cgb10y = 1.42;
-        APP.macro.ahPremium = 124.0;
-        saveAppState();
-        renderShellAndActiveView();
-        showToast('已切入「极端恐慌大底」推演情景');
+        enterSimulation('ashare', 'panic', 'A股·极端恐慌大底', () => {
+          Object.assign(APP.ashare.metrics, { advPct: 14.0, turnoverTrillion: 0.62, hs300Pe: 10.6, marginBalTrillion: 1.42 });
+          APP.macro.cgb10y = 1.42;
+          APP.macro.ahPremium = 124.0;
+        });
       });
       const bHot = document.getElementById('btnAsPresetHot');
       if (bHot) bHot.addEventListener('click', () => {
-        Object.assign(APP.ashare.metrics, { advPct: 88.0, turnoverTrillion: 2.75, hs300Pe: 17.6, marginBalTrillion: 2.48 });
-        APP.macro.cgb10y = 2.15;
-        APP.macro.ahPremium = 148.0;
-        saveAppState();
-        renderShellAndActiveView();
-        showToast('已切入「牛市过热顶部」推演情景');
+        enterSimulation('ashare', 'hot', 'A股·牛市过热顶部', () => {
+          Object.assign(APP.ashare.metrics, { advPct: 88.0, turnoverTrillion: 2.75, hs300Pe: 17.6, marginBalTrillion: 2.48 });
+          APP.macro.cgb10y = 2.15;
+          APP.macro.ahPremium = 148.0;
+        });
       });
     }
     /* ==========================================================================
@@ -4147,12 +4929,12 @@
                   <tr>
                     <th>市场</th>
                     <th>代码 / 名称</th>
-                    <th class="sortable" data-divsort="tier">层级 / 板块${sMark('tier')}</th>
-                    <th class="sortable num" data-divsort="weight">权重${sMark('weight')}</th>
+                    <th class="sortable ${cfg.sortBy==='tier'?'sort-active':''}" data-divsort="tier">层级 / 板块${sMark('tier')}</th>
+                    <th class="sortable num ${cfg.sortBy==='weight'?'sort-active':''}" data-divsort="weight">权重${sMark('weight')}</th>
                     <th class="num">PE / PB</th>
-                    <th class="sortable num" data-divsort="cash">现金股息率${sMark('cash')}</th>
-                    <th class="sortable num" data-divsort="eff">等效股息率${sMark('eff')}</th>
-                    <th class="sortable num" data-divsort="spread">30Y利差${sMark('spread')}</th>
+                    <th class="sortable num ${cfg.sortBy==='cash'?'sort-active':''}" data-divsort="cash">现金股息率${sMark('cash')}</th>
+                    <th class="sortable num ${cfg.sortBy==='eff'?'sort-active':''}" data-divsort="eff">等效股息率${sMark('eff')}</th>
+                    <th class="sortable num ${cfg.sortBy==='spread'?'sort-active':''}" data-divsort="spread">30Y利差${sMark('spread')}</th>
                     <th>分红率/频次</th>
                     <th>风控状态</th>
                     <th>核心供需与商业逻辑</th>
@@ -4223,11 +5005,11 @@
               <span>A+H 红利收息底仓工作台（36 股双税筛选器 + 513530 红利 ETF 专项）</span>
               <span class="badge badge-green">长钱吃息与分红复投核心</span>
             </h2>
-            <p class="domain-desc">整合《A+H股高股息每周筛选看板（2026-12-13期）》与《513530 港股通红利ETF基本面技术面斐波那契深度报告（2026-12-21）》。</p>
+            <p class="domain-desc">36 股红利核心池自动联动最新 30Y 国债计算超额利差；513530 港股通红利 ETF 实时同步场内价并追踪月月分红。</p>
           </div>
           <div class="subtabs" style="margin-bottom:0;">
-            <button type="button" class="subtab-btn ${sub === 'screener' ? 'active' : ''}" data-divsub="screener">4A. A+H 36股高股息每周筛选器 (12-13快照)</button>
-            <button type="button" class="subtab-btn ${sub === 'etf513530' ? 'active' : ''}" data-divsub="etf513530">4B. 513530 港股通红利ETF全景与月月分红 (12-21)</button>
+            <button type="button" class="subtab-btn ${sub === 'screener' ? 'active' : ''}" data-divsub="screener">4A. A+H 36股高股息筛选器</button>
+            <button type="button" class="subtab-btn ${sub === 'etf513530' ? 'active' : ''}" data-divsub="etf513530">4B. 513530 红利ETF全景与月月分红</button>
           </div>
         </div>
 
@@ -4238,10 +5020,7 @@
               <button type="button" class="btn btn-sm ${cfg.taxMode === 'sct' ? 'active' : ''}" data-taxmode="sct">港股通视角 (扣20%税·回购免税)</button>
               <button type="button" class="btn btn-sm ${cfg.taxMode === 'offshore' ? 'active' : ''}" data-taxmode="offshore">境外账户视角 (本地免税/H股10%)</button>
             </div>
-            <div class="pill-bar">
-              <button type="button" class="btn btn-sm ${cfg.bondAnchorMode === 'live' ? 'active' : ''}" data-bondmode="live">联动全局 12-21 国债 (${APP.macro.cgb30y.toFixed(3)}%)</button>
-              <button type="button" class="btn btn-sm ${cfg.bondAnchorMode === 'report' ? 'active' : ''}" data-bondmode="report">原周报 12-11 国债 (1.980%)</button>
-            </div>
+            <span class="badge badge-blue num">自动联动全局 30Y 国债 ${APP.macro.cgb30y.toFixed(3)}%（较原周报 1.980% ${fmtBp((APP.macro.cgb30y - 1.98) * 100)}）</span>
           </div>
 
           <div class="grid-5">
@@ -4380,7 +5159,7 @@
           </div>
 
           <!-- Progressive Disclosure: Holdings, Sectors, 12x Monthly Dividends & Risk Factors -->
-          <details class="disclosure" open>
+          <details class="disclosure">
             <summary><span>💰 513530 行业权重、前十大重仓股 (44.57%)、2026 全年 12 次月月分红台账与风险因子</span></summary>
             <div class="disclosure-body">
               <div class="grid-2">
@@ -4432,57 +5211,53 @@
       // Bind Dividend & 513530 Events
       el.querySelectorAll('[data-divsub]').forEach(b => b.addEventListener('click', () => {
         APP.subTabs.dividend = b.getAttribute('data-divsub');
-        renderDividendView();
+        saveAppState();
+        syncHashFromApp();
+        preserveViewContext(el, () => renderDividendView());
       }));
       el.querySelectorAll('[data-taxmode]').forEach(b => b.addEventListener('click', () => {
-        APP.dividendCfg.taxMode = b.getAttribute('data-taxmode');
+        const mode = b.getAttribute('data-taxmode');
+        APP.dividendCfg.taxMode = mode;
         saveAppState();
         renderShellAndActiveView();
-      }));
-      el.querySelectorAll('[data-bondmode]').forEach(b => b.addEventListener('click', () => {
-        APP.dividendCfg.bondAnchorMode = b.getAttribute('data-bondmode');
-        saveAppState();
-        renderShellAndActiveView();
+        showToast(mode === 'sct' ? '已切换为「港股通扣20%税视角」' : '已切换为「境外账户视角(本地0%/H股10%)」');
       }));
       el.querySelectorAll('[data-divview]').forEach(b => b.addEventListener('click', () => {
         APP.dividendCfg.viewMode = b.getAttribute('data-divview');
         saveAppState();
-        renderDividendView();
+        preserveViewContext(el, () => renderDividendView());
       }));
       el.querySelectorAll('[data-divflag]').forEach(b => b.addEventListener('click', () => {
         const f = b.getAttribute('data-divflag');
         APP.dividendCfg[f] = !APP.dividendCfg[f];
         saveAppState();
-        renderDividendView();
+        preserveViewContext(el, () => renderDividendView());
       }));
       el.querySelectorAll('.div-donut-seg, .div-tier-legend').forEach(node => node.addEventListener('click', () => {
         const t = Number(node.getAttribute('data-tier'));
         APP.dividendCfg.tierFilter = APP.dividendCfg.tierFilter === t ? null : t;
         saveAppState();
-        renderDividendView();
+        preserveViewContext(el, () => renderDividendView());
       }));
       const clrBtn = document.getElementById('btnClearTier');
-      if (clrBtn) clrBtn.addEventListener('click', () => { APP.dividendCfg.tierFilter = null; saveAppState(); renderDividendView(); });
+      if (clrBtn) clrBtn.addEventListener('click', () => { APP.dividendCfg.tierFilter = null; saveAppState(); preserveViewContext(el, () => renderDividendView()); });
 
       const searchInp = document.getElementById('inpDivSearch');
       if (searchInp) searchInp.addEventListener('input', () => {
         APP.dividendCfg.search = searchInp.value;
-        const pos = searchInp.selectionStart;
-        renderDividendView();
-        const nextInp = document.getElementById('inpDivSearch');
-        if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(pos, pos); }
+        preserveViewContext(el, () => renderDividendView());
       });
       el.querySelectorAll('[data-divsort]').forEach(th => th.addEventListener('click', () => {
         const col = th.getAttribute('data-divsort');
         if (APP.dividendCfg.sortBy === col) APP.dividendCfg.sortDir = APP.dividendCfg.sortDir === 'desc' ? 'asc' : 'desc';
         else { APP.dividendCfg.sortBy = col; APP.dividendCfg.sortDir = 'desc'; }
-        renderDividendView();
+        preserveViewContext(el, () => renderDividendView());
       }));
 
       // 513530 Events
       el.querySelectorAll('[data-etfmode]').forEach(b => b.addEventListener('click', () => {
         APP.etf513530Cfg.mode = b.getAttribute('data-etfmode');
-        renderDividendView();
+        preserveViewContext(el, () => renderDividendView());
       }));
       const chkCum = document.getElementById('chkEtfCum');
       if (chkCum) chkCum.addEventListener('change', () => {
@@ -4660,9 +5435,9 @@
       openModal(`
         <div class="card-head">
           <span class="card-title">编辑每日收盘与技术指标 · ${s.symbol} (${s.name})</span>
-          <button type="button" class="btn btn-sm" onclick="document.getElementById('sharedModalMask').classList.remove('open')">✕</button>
+          <button type="button" class="btn btn-sm" id="btnMdlClose">✕</button>
         </div>
-        <p style="font-size:12px;color:var(--ink-muted);margin-bottom:12px;">保存后将即时重算斐波那契 7 档关键位、回撤深度、三大共振信号及 20/30/50% 阶梯挂单成本，并存入本地存储。</p>
+        <p style="font-size:12px;color:var(--ink-muted);margin-bottom:12px;">保存后将即时重算斐波那契 7 档关键位、回撤深度、三大共振信号及 20/30/50% 阶梯挂单成本，并自动同步折线图尾点。</p>
         <div class="grid-2">
           <label><div style="font-size:12px;color:var(--ink-muted);">最新收盘价 (${s.currency})</div><input type="number" class="input-sm num" id="mdlClose" step="0.01" style="width:100%;" value="${s.close}"/></label>
           <label><div style="font-size:12px;color:var(--ink-muted);">前收盘价 (${s.currency})</div><input type="number" class="input-sm num" id="mdlPrev" step="0.01" style="width:100%;" value="${s.prevClose}"/></label>
@@ -4670,7 +5445,7 @@
           <label><div style="font-size:12px;color:var(--ink-muted);">波段高点 (${s.currency})</div><input type="number" class="input-sm num" id="mdlHigh" step="0.01" style="width:100%;" value="${s.high52}"/></label>
           <label><div style="font-size:12px;color:var(--ink-muted);">日线 MA200 (${s.currency})</div><input type="number" class="input-sm num" id="mdlMa200" step="0.1" style="width:100%;" value="${s.ma200}"/></label>
           <label><div style="font-size:12px;color:var(--ink-muted);">RSI(14)</div><input type="number" class="input-sm num" id="mdlRsi" step="0.1" style="width:100%;" value="${s.rsi}"/></label>
-          <label><div style="font-size:12px;color:var(--ink-muted);">PE (TTM)</div><input type="number" class="input-sm num" id="mdlPe" step="0.01" style="width:100%;" value="${s.pe}"/></label>
+          <label><div style="font-size:12px;color:var(--ink-muted);">PE (TTM)${s.epsTtm ? ' · 改价自动联动' : ''}</div><input type="number" class="input-sm num" id="mdlPe" step="0.01" style="width:100%;" value="${s.pe}"/></label>
           <label><div style="font-size:12px;color:var(--ink-muted);">MACD 金叉状态</div>
             <select class="select-sm" id="mdlMacdG" style="width:100%;">
               <option value="true" ${s.macdGolden ? 'selected' : ''}>已金叉 / 低位金叉</option>
@@ -4683,6 +5458,19 @@
           <button type="button" class="btn btn-primary" id="btnMdlSave">保存并重算</button>
         </div>
       `);
+      let peTouched = false;
+      const closeInp = document.getElementById('mdlClose');
+      const peInp = document.getElementById('mdlPe');
+      if (peInp) peInp.addEventListener('input', () => { peTouched = true; });
+      if (closeInp && peInp && s.epsTtm && s.epsTtm > 0) {
+        closeInp.addEventListener('input', () => {
+          const nc = parseFloat(closeInp.value);
+          if (!peTouched && Number.isFinite(nc) && nc > 0) {
+            peInp.value = (nc / s.epsTtm).toFixed(2);
+          }
+        });
+      }
+      document.getElementById('btnMdlClose').addEventListener('click', closeModal);
       document.getElementById('btnMdlCancel').addEventListener('click', closeModal);
       document.getElementById('btnMdlSave').addEventListener('click', () => {
         const nh = parseFloat(document.getElementById('mdlHigh').value);
@@ -4691,7 +5479,9 @@
           showToast('波段高点必须大于波段低点');
           return;
         }
-        s.close = parseFloat(document.getElementById('mdlClose').value) || s.close;
+        pushUndo(`编辑 ${s.symbol} 参数`);
+        const nextClose = parseFloat(document.getElementById('mdlClose').value) || s.close;
+        s.close = nextClose;
         s.prevClose = parseFloat(document.getElementById('mdlPrev').value) || s.prevClose;
         s.low52 = nl;
         s.high52 = nh;
@@ -4701,11 +5491,14 @@
         if (Number.isFinite(peV)) s.pe = peV;
         else if (s.epsTtm) s.pe = +(s.close / s.epsTtm).toFixed(2);
         s.macdGolden = document.getElementById('mdlMacdG').value === 'true';
-        s.snapDate = '手动更新校准';
+        s.snapDate = '手动校准';
+        if (Array.isArray(s.history) && s.history.length > 0) {
+          s.history[s.history.length - 1][1] = nextClose;
+        }
         saveAppState();
         closeModal();
         renderShellAndActiveView();
-        showToast(`${s.symbol} 参数已更新并重算斐波那契信号`);
+        showToast(`${s.symbol} 参数已更新并同步折线图`, { undo: true });
       });
     }
 
@@ -4971,13 +5764,15 @@
       el.querySelectorAll('.tech-select-card, .tech-row').forEach(node => {
         node.addEventListener('click', () => {
           APP.selectedTech = node.getAttribute('data-sym');
-          renderTechFibView();
+          saveAppState();
+          syncHashFromApp();
+          preserveViewContext(el, () => renderTechFibView());
         });
       });
       el.querySelectorAll('[data-techf]').forEach(btn => {
         btn.addEventListener('click', () => {
           APP.techFilter = btn.getAttribute('data-techf');
-          renderTechFibView();
+          preserveViewContext(el, () => renderTechFibView());
         });
       });
       ['chkTechFib', 'chkTechMa', 'chkTechZone'].forEach(id => {
@@ -4987,20 +5782,20 @@
           APP.techShowFib = document.getElementById('chkTechFib').checked;
           APP.techShowMA = document.getElementById('chkTechMa').checked;
           APP.techShowZone = document.getElementById('chkTechZone').checked;
-          renderTechFibView();
+          preserveViewContext(el, () => renderTechFibView());
         });
       });
       el.querySelectorAll('[data-nvdamode]').forEach(b => b.addEventListener('click', () => {
         s.fibMode = b.getAttribute('data-nvdamode');
-        renderTechFibView();
+        preserveViewContext(el, () => renderTechFibView());
       }));
       el.querySelectorAll('[data-hkpreset]').forEach(b => b.addEventListener('click', () => {
         s.hkPreset = b.getAttribute('data-hkpreset');
-        renderTechFibView();
+        preserveViewContext(el, () => renderTechFibView());
       }));
       el.querySelectorAll('[data-hkdir]').forEach(b => b.addEventListener('click', () => {
         s.hkDir = b.getAttribute('data-hkdir');
-        renderTechFibView();
+        preserveViewContext(el, () => renderTechFibView());
       }));
       ['inpHkLow', 'inpHkHigh'].forEach(id => {
         const inp = document.getElementById(id);
@@ -5008,25 +5803,34 @@
         inp.addEventListener('change', () => {
           s.customLow = parseFloat(document.getElementById('inpHkLow').value) || 333;
           s.customHigh = parseFloat(document.getElementById('inpHkHigh').value) || 428.4;
-          renderTechFibView();
+          preserveViewContext(el, () => renderTechFibView());
         });
       });
       const simSlider = document.getElementById('rngTechSimPrice');
-      if (simSlider) simSlider.addEventListener('change', () => {
-        s.close = parseFloat(simSlider.value);
-        if (s.symbol === 'NVDA') {
-          s.rsi = clamp(+(46.0 + (s.close - 141.22) * 0.42).toFixed(1), 10, 85);
-        }
-        saveAppState();
-        renderShellAndActiveView();
-      });
+      if (simSlider) {
+        simSlider.addEventListener('input', () => {
+          const v = parseFloat(simSlider.value);
+          const lbl = simSlider.previousElementSibling && simSlider.previousElementSibling.querySelector('strong');
+          if (lbl && Number.isFinite(v)) lbl.textContent = `${cur}${v.toFixed(2)}`;
+        });
+        simSlider.addEventListener('change', () => {
+          s.close = parseFloat(simSlider.value);
+          if (s.symbol === 'NVDA') {
+            s.rsi = clamp(+(46.0 + (s.close - 141.22) * 0.42).toFixed(1), 10, 85);
+            if (s.epsTtm) s.pe = +(s.close / s.epsTtm).toFixed(2);
+          }
+          saveAppState();
+          renderShellAndActiveView();
+        });
+      }
       const btnResetCur = document.getElementById('btnResetCurTech');
       if (btnResetCur) btnResetCur.addEventListener('click', () => {
-        const orig = BASE_TECH_7.find(x => x.symbol === s.symbol);
-        if (orig) Object.assign(s, JSON.parse(JSON.stringify(orig)));
+        pushUndo(`重置 ${s.symbol}`);
+        const baseStock = getLatestBaseline().techStocks.find(x => x.symbol === s.symbol);
+        if (baseStock) Object.assign(s, JSON.parse(JSON.stringify(baseStock)));
         saveAppState();
         renderShellAndActiveView();
-        showToast(`已恢复 ${s.symbol} 出厂核验基准`);
+        showToast(`已恢复 ${s.symbol} 最新实盘基准 (${getSnapTradeDate()})`, { undo: true });
       });
       const btnEdit = document.getElementById('btnEditCurTech');
       if (btnEdit) btnEdit.addEventListener('click', () => openTechEditorModal(s.symbol));
@@ -5034,7 +5838,7 @@
       const bInp = document.getElementById('inpTechBudget');
       if (bInp) bInp.addEventListener('change', () => {
         APP.techBudget = Math.max(500, parseFloat(bInp.value) || 10000);
-        renderTechFibView();
+        preserveViewContext(el, () => renderTechFibView());
       });
 
       el.querySelectorAll('.tech-pt').forEach(pt => {
@@ -5445,7 +6249,7 @@
                 <div class="card-sub">${cryptoMod.sub}</div>
               </div>
               <div class="pill-bar">
-                <button type="button" class="btn btn-sm ${APP.cryptoScenario === 'live' ? 'active' : ''}" data-cscen="live">12-21 实盘基准 (-20.5)</button>
+                <button type="button" class="btn btn-sm ${APP.cryptoScenario === 'live' ? 'active' : ''}" data-cscen="live">当前实盘基准 (-20.5)</button>
                 <button type="button" class="btn btn-sm ${APP.cryptoScenario === 'reversal' ? 'active' : ''}" data-cscen="reversal">ETF连流 + 12/23 PCE温和(右侧反转)</button>
                 <button type="button" class="btn btn-sm ${APP.cryptoScenario === 'capitulation' ? 'active' : ''}" data-cscen="capitulation">PCE偏热 + 假期抽离(二次探底)</button>
               </div>
@@ -5475,13 +6279,13 @@
           <!-- BTC & ETH Technical Rules Testers -->
           <div class="grid-2 mt-14">
             ${[
-              { sym: 'btc', title: '比特币 (BTC / USD)', meta: '周期波段 $15,500 → $126,080 · 实盘基准 $46,324', min: 32000, max: 90000, step: 100, presets: [[46324,'恢复实盘 $46,324'],[39200,'测试78.6%低吸区'],[57750,'测试61.8%位']], ev: btcEval },
-              { sym: 'eth', title: '以太坊 (ETH / USD)', meta: '周期波段 $880 → $4,830 · 实盘基准 $1,536', min: 1000, max: 3600, step: 10, presets: [[1536,'恢复实盘 $1,536'],[1420,'测试回踩 $1,420'],[2389,'测试61.8%位']], ev: ethEval }
+              { sym: 'btc', basePx: Math.round(getLatestBaseline().macro.btcPrice), title: '比特币 (BTC / USD)', meta: `周期波段 $15,500 → $126,080 · 实盘基准 $${Math.round(getLatestBaseline().macro.btcPrice).toLocaleString('en-US')}`, min: 32000, max: 90000, step: 100, presets: [[Math.round(getLatestBaseline().macro.btcPrice), `恢复实盘 $${Math.round(getLatestBaseline().macro.btcPrice).toLocaleString('en-US')}`],[39200,'测试78.6%低吸区'],[57750,'测试61.8%位']], ev: btcEval },
+              { sym: 'eth', basePx: Math.round(getLatestBaseline().macro.ethPrice), title: '以太坊 (ETH / USD)', meta: `周期波段 $880 → $4,830 · 实盘基准 $${Math.round(getLatestBaseline().macro.ethPrice).toLocaleString('en-US')}`, min: 1000, max: 3600, step: 10, presets: [[Math.round(getLatestBaseline().macro.ethPrice), `恢复实盘 $${Math.round(getLatestBaseline().macro.ethPrice).toLocaleString('en-US')}`],[1420,'测试回踩 $1,420'],[2389,'测试61.8%位']], ev: ethEval }
             ].map(cfg => `
               <div class="card">
                 <div class="card-head">
                   <div><div class="card-title">${cfg.title}</div><div class="card-sub">${cfg.meta}</div></div>
-                  <div class="num" style="font-size:20px;font-weight:800;">$${Math.round(cfg.ev.price).toLocaleString('en-US')}</div>
+                  <div class="num" data-cprice-readout="${cfg.sym}" style="font-size:20px;font-weight:800;">$${Math.round(cfg.ev.price).toLocaleString('en-US')}</div>
                 </div>
                 <div class="pill-bar" style="margin-bottom:8px;">
                   ${cfg.presets.map(p => `<button type="button" class="btn btn-sm" data-cprice="${cfg.sym}:${p[0]}">${p[1]}</button>`).join('')}
@@ -5502,7 +6306,7 @@
           </div>
 
           <!-- 13-Indicator Full Interactive Scoring Matrix -->
-          <details class="disclosure" open>
+          <details class="disclosure">
             <summary><span>📊 13 项核心拐点指标实时监测与打分矩阵（点击 -2 ~ +2 按钮即时重算拐点总分）</span></summary>
             <div class="disclosure-body">
               <div class="toolbar-row">
@@ -5524,10 +6328,10 @@
                       <th>维度</th>
                       <th>监测指标</th>
                       <th class="num">最新联动数据</th>
-                      <th class="sortable num" data-csort="pct">历史分位 ↕</th>
-                      <th class="sortable num" data-csort="weight">权重 ↕</th>
+                      <th class="sortable num ${APP.cryptoSort.key==='pct'?'sort-active':''}" data-csort="pct">历史分位 ${APP.cryptoSort.key==='pct'?(APP.cryptoSort.asc?'↑':'↓'):'↕'}</th>
+                      <th class="sortable num ${APP.cryptoSort.key==='weight'?'sort-active':''}" data-csort="weight">权重 ${APP.cryptoSort.key==='weight'?(APP.cryptoSort.asc?'↑':'↓'):'↕'}</th>
                       <th>信号解读</th>
-                      <th class="sortable" data-csort="score">实时打分 ↕</th>
+                      <th class="sortable ${APP.cryptoSort.key==='score'?'sort-active':''}" data-csort="score">实时打分 ${APP.cryptoSort.key==='score'?(APP.cryptoSort.asc?'↑':'↓'):'↕'}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -5565,37 +6369,78 @@
       // Bind Gold & Crypto Events
       el.querySelectorAll('[data-gcsub]').forEach(b => b.addEventListener('click', () => {
         APP.subTabs.goldcrypto = b.getAttribute('data-gcsub');
-        renderGoldCryptoView(computeGoldModel(), computeCryptoModel());
+        saveAppState();
+        syncHashFromApp();
+        preserveViewContext(el, () => renderGoldCryptoView(computeGoldModel(), computeCryptoModel()));
       }));
       el.querySelectorAll('[data-goldtab]').forEach(b => b.addEventListener('click', () => {
         APP.subTabs.goldSub = b.getAttribute('data-goldtab');
-        renderGoldCryptoView(computeGoldModel(), computeCryptoModel());
+        preserveViewContext(el, () => renderGoldCryptoView(computeGoldModel(), computeCryptoModel()));
       }));
       el.querySelectorAll('[data-gpreset]').forEach(b => b.addEventListener('click', () => {
         const k = b.getAttribute('data-gpreset');
+        if (k === 'live') {
+          if (APP.simulation) { exitSimulation(true); return; }
+          pushUndo('恢复黄金实盘基准');
+          const base = getLatestBaseline();
+          ['spread1Y1Y','spread2Y1Y','fedHawk','dgs10','t10yie','cutMonths','levPct','goldEtf2W','btcEtf5D','dxy'].forEach(f => {
+            APP.macro[f] = base.macro[f];
+          });
+          saveAppState();
+          renderShellAndActiveView();
+          showToast(`已恢复黄金最新实盘基准 (${getSnapTradeDate()})`, { undo: true });
+          return;
+        }
         const p = GOLD_PRESETS[k];
         if (!p) return;
-        ['spread1Y1Y','spread2Y1Y','fedHawk','dgs10','t10yie','cutMonths','levPct','goldEtf2W','btcEtf5D','dxy'].forEach(f => {
-          APP.macro[f] = p[f];
+        enterSimulation('gold', k, `黄金·${p.label}`, () => {
+          ['spread1Y1Y','spread2Y1Y','fedHawk','dgs10','t10yie','cutMonths','levPct','goldEtf2W','btcEtf5D','dxy'].forEach(f => {
+            APP.macro[f] = p[f];
+          });
         });
-        saveAppState();
-        renderShellAndActiveView();
-        showToast(`已切换至黄金「${p.label}」，全局美债与DXY已同步更新`);
       }));
-      el.querySelectorAll('input[data-gkey]').forEach(rng => rng.addEventListener('change', () => {
-        const k = rng.getAttribute('data-gkey');
-        APP.macro[k] = parseFloat(rng.value);
-        saveAppState();
-        renderShellAndActiveView();
-      }));
+      el.querySelectorAll('input[data-gkey]').forEach(rng => {
+        rng.addEventListener('input', () => {
+          const val = parseFloat(rng.value);
+          const lbl = rng.previousElementSibling && rng.previousElementSibling.querySelector('strong');
+          if (lbl && Number.isFinite(val)) {
+            const k = rng.getAttribute('data-gkey');
+            if (k === 'spread1Y1Y') lbl.textContent = `${val >= 0 ? '+' : ''}${val}bp`;
+            else if (k === 'fedHawk') lbl.textContent = `${val >= 0 ? '+' : ''}${val.toFixed(2)}`;
+            else if (k === 'cutMonths') lbl.textContent = `${val} 个月`;
+            else if (k === 'dgs10' || k === 't10yie') lbl.textContent = `${val.toFixed(2)}%`;
+            else if (k === 'levPct') lbl.textContent = `${val}%`;
+            else if (k === 'goldEtf2W') lbl.textContent = `${val >= 0 ? '+' : ''}${val} 吨`;
+            else if (k === 'btcEtf5D') lbl.textContent = `${val >= 0 ? '+' : ''}${val.toFixed(2)} 亿`;
+            else lbl.textContent = val.toFixed(2);
+          }
+        });
+        rng.addEventListener('change', () => {
+          const k = rng.getAttribute('data-gkey');
+          APP.macro[k] = parseFloat(rng.value);
+          saveAppState();
+          renderShellAndActiveView();
+        });
+      });
 
       // Crypto Events
       el.querySelectorAll('[data-cscen]').forEach(b => b.addEventListener('click', () => {
         const k = b.getAttribute('data-cscen');
-        APP.cryptoScenario = k;
-        APP.cryptoScores = Object.assign({}, CRYPTO_SCENARIOS[k]);
-        saveAppState();
-        renderShellAndActiveView();
+        if (k === 'live') {
+          if (APP.simulation) { exitSimulation(true); return; }
+          pushUndo('恢复加密实盘打分');
+          APP.cryptoScenario = 'live';
+          APP.cryptoScores = Object.assign({}, CRYPTO_SCENARIOS.live);
+          saveAppState();
+          renderShellAndActiveView();
+          showToast('已恢复加密实时打分基准', { undo: true });
+          return;
+        }
+        const labelMap = { reversal: '加密·ETF连流反转', capitulation: '加密·恐慌杀跌出清' };
+        enterSimulation('crypto', k, labelMap[k] || `加密·${k}`, () => {
+          APP.cryptoScenario = k;
+          APP.cryptoScores = Object.assign({}, CRYPTO_SCENARIOS[k]);
+        });
       }));
       el.querySelectorAll('[data-cprice]').forEach(b => b.addEventListener('click', () => {
         const [sym, val] = b.getAttribute('data-cprice').split(':');
@@ -5604,28 +6449,35 @@
         saveAppState();
         renderShellAndActiveView();
       }));
-      el.querySelectorAll('input[data-cslider]').forEach(rng => rng.addEventListener('change', () => {
-        const sym = rng.getAttribute('data-cslider');
-        if (sym === 'btc') APP.macro.btcPrice = Number(rng.value);
-        else APP.macro.ethPrice = Number(rng.value);
-        saveAppState();
-        renderShellAndActiveView();
-      }));
+      el.querySelectorAll('input[data-cslider]').forEach(rng => {
+        rng.addEventListener('input', () => {
+          const sym = rng.getAttribute('data-cslider');
+          const out = el.querySelector(`[data-cprice-readout="${sym}"]`);
+          if (out) out.textContent = `$${Math.round(Number(rng.value)).toLocaleString('en-US')}`;
+        });
+        rng.addEventListener('change', () => {
+          const sym = rng.getAttribute('data-cslider');
+          if (sym === 'btc') APP.macro.btcPrice = Number(rng.value);
+          else APP.macro.ethPrice = Number(rng.value);
+          saveAppState();
+          renderShellAndActiveView();
+        });
+      });
       el.querySelectorAll('input[data-cmacd]').forEach(chk => chk.addEventListener('change', () => {
         const sym = chk.getAttribute('data-cmacd');
         if (sym === 'btc') APP.btcMacdCross = chk.checked;
         else APP.ethMacdCross = chk.checked;
-        renderGoldCryptoView(computeGoldModel(), computeCryptoModel());
+        preserveViewContext(el, () => renderGoldCryptoView(computeGoldModel(), computeCryptoModel()));
       }));
       el.querySelectorAll('[data-ccat]').forEach(b => b.addEventListener('click', () => {
         APP.cryptoCat = b.getAttribute('data-ccat');
-        renderGoldCryptoView(computeGoldModel(), computeCryptoModel());
+        preserveViewContext(el, () => renderGoldCryptoView(computeGoldModel(), computeCryptoModel()));
       }));
       el.querySelectorAll('[data-csort]').forEach(th => th.addEventListener('click', () => {
         const k = th.getAttribute('data-csort');
         if (APP.cryptoSort.key === k) APP.cryptoSort.asc = !APP.cryptoSort.asc;
         else { APP.cryptoSort.key = k; APP.cryptoSort.asc = false; }
-        renderGoldCryptoView(computeGoldModel(), computeCryptoModel());
+        preserveViewContext(el, () => renderGoldCryptoView(computeGoldModel(), computeCryptoModel()));
       }));
       el.querySelectorAll('[data-cscore]').forEach(btn => btn.addEventListener('click', () => {
         const [id, val] = btn.getAttribute('data-cscore').split(':');
@@ -5643,7 +6495,7 @@
       // Apply Theme & Sidebar State
       document.documentElement.setAttribute('data-theme', APP.theme);
       const themeBtn = document.getElementById('btnThemeSwitch');
-      if (themeBtn) themeBtn.textContent = APP.theme === 'dark' ? '☀ 浅色投研' : '☾ 暗夜终端';
+      if (themeBtn) themeBtn.textContent = APP.theme === 'dark' ? '☀ 浅色' : '☾ 暗夜';
       document.getElementById('appSidebar').classList.toggle('collapsed', APP.sidebarCollapsed);
 
       // Compute All Cross-Linked Domain Models
@@ -5655,20 +6507,23 @@
 
       renderMacroRibbon(usMod, cnBond, ashareMod, goldMod);
       renderSidebarNav(usMod, cnBond, ashareMod, goldMod, cryptoMod);
-      if (!fromDrawerInput) syncGlobalDrawerInputs();
+      syncGlobalDrawerInputs();
 
-      // Show Active Domain Container & Render Only Active Domain for Instantaneous FPS
+      // Show Active Domain Container & Render Only Active Domain while preserving UI context
       ['overview', 'usmacro', 'cnmarket', 'dividend', 'techfib', 'goldcrypto'].forEach(id => {
         const sec = document.getElementById('view-' + id);
         if (sec) sec.classList.toggle('active', APP.activeTab === id);
       });
 
-      if (APP.activeTab === 'overview') renderOverviewView(usMod, cnBond, ashareMod, goldMod, cryptoMod);
-      else if (APP.activeTab === 'usmacro') renderUsMacroView(usMod);
-      else if (APP.activeTab === 'cnmarket') renderCnMarketView(cnBond, ashareMod);
-      else if (APP.activeTab === 'dividend') renderDividendView();
-      else if (APP.activeTab === 'techfib') renderTechFibView();
-      else if (APP.activeTab === 'goldcrypto') renderGoldCryptoView(goldMod, cryptoMod);
+      const activeEl = document.getElementById('view-' + APP.activeTab);
+      preserveViewContext(activeEl, () => {
+        if (APP.activeTab === 'overview') renderOverviewView(usMod, cnBond, ashareMod, goldMod, cryptoMod);
+        else if (APP.activeTab === 'usmacro') renderUsMacroView(usMod);
+        else if (APP.activeTab === 'cnmarket') renderCnMarketView(cnBond, ashareMod);
+        else if (APP.activeTab === 'dividend') renderDividendView();
+        else if (APP.activeTab === 'techfib') renderTechFibView();
+        else if (APP.activeTab === 'goldcrypto') renderGoldCryptoView(goldMod, cryptoMod);
+      });
     }
 
     // Graceful Parallel Multi-Source Live Sync (CORS-safe with automatic fallback)
@@ -5706,9 +6561,15 @@
 
     async function runGlobalLiveSync() {
       const btn = document.getElementById('btnGlobalLiveSync');
+      if (!btn || btn.disabled) return;
       btn.disabled = true;
-      btn.textContent = '⟳ 正在同步...';
+      btn.textContent = '⟳ 同步中...';
       const synced = [];
+
+      if (APP.simulation) {
+        APP.simulation = null;
+        LIVE_BACKUP = null;
+      }
 
       // 0. Pull latest GitHub Actions static snapshot first (always same-origin on GitHub Pages)
       const snapRes = await hydrateFromServerSnapshot(true);
@@ -5728,16 +6589,16 @@
       // 1. BTC & ETH Spot
       if (btcRes.status === 'fulfilled' && btcRes.value && btcRes.value.data && btcRes.value.data.amount) {
         const v = parseFloat(btcRes.value.data.amount);
-        if (Number.isFinite(v) && v > 1000) { APP.macro.btcPrice = Math.round(v); synced.push('BTC现货'); }
+        if (Number.isFinite(v) && v > 1000) { APP.macro.btcPrice = Math.round(v); synced.push('BTC'); }
       }
       if (ethRes.status === 'fulfilled' && ethRes.value && ethRes.value.data && ethRes.value.data.amount) {
         const v = parseFloat(ethRes.value.data.amount);
-        if (Number.isFinite(v) && v > 100) { APP.macro.ethPrice = Math.round(v); synced.push('ETH现货'); }
+        if (Number.isFinite(v) && v > 100) { APP.macro.ethPrice = Math.round(v); synced.push('ETH'); }
       }
       // 2. Gold PAXG Spot Proxy
       if (paxgRes.status === 'fulfilled' && paxgRes.value && paxgRes.value.data && paxgRes.value.data.amount) {
         const v = parseFloat(paxgRes.value.data.amount);
-        if (Number.isFinite(v) && v > 500) { APP.macro.goldPrice = +v.toFixed(2); synced.push('黄金现货'); }
+        if (Number.isFinite(v) && v > 500) { APP.macro.goldPrice = +v.toFixed(2); synced.push('黄金'); }
       }
       // 3. Polymarket Jan FOMC
       if (polyRes.status === 'fulfilled' && Array.isArray(polyRes.value) && polyRes.value[0] && Array.isArray(polyRes.value[0].markets)) {
@@ -5778,20 +6639,34 @@
       }
 
       btn.disabled = false;
-      btn.textContent = '⟳ 一键联网同步';
       if (synced.length > 0) {
-        const ts = new Date().toLocaleTimeString('zh-CN', { hour12: false });
-        if (synced.length === 1 && snapRes && snapRes.snap && snapRes.snap.macro && snapRes.snap.macro.timestampLabel) {
-          APP.macro.timestampLabel = snapRes.snap.macro.timestampLabel;
-        } else {
-          APP.macro.timestampLabel = `实时联网同步 (${synced.join('/')} · ${ts})`;
-        }
         saveAppState();
         renderShellAndActiveView();
-        showToast(`联网同步成功：已刷新 ${synced.join('、')} 并重算全站联动指标`);
+        showToast(`刷新完成：已同步 ${synced.join('、')}`);
       } else {
-        showToast('当前环境外部接口跨域受限，已安全保留核验基准（可用「全局基准调参」手动校准）');
+        syncGlobalDrawerInputs();
+        showToast('当前环境外部接口受限，已保留核验基准（可点「基准调参」手动校准）');
       }
+    }
+
+    // Global Drawer & More Menu Unified State Controllers
+    function setGlobalDrawerOpen(open) {
+      const dr = document.getElementById('globalDrawer');
+      const btn = document.getElementById('btnToggleGlobalDrawer');
+      const lbl = document.getElementById('drawerBtnLabel');
+      if (!dr || !btn) return;
+      dr.classList.toggle('open', open);
+      btn.classList.toggle('is-active', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (lbl) lbl.textContent = open ? '⚙ 收起调参' : '⚙ 基准调参';
+    }
+
+    function setMoreMenuOpen(open) {
+      const menu = document.getElementById('topbarMoreMenu');
+      const btn = document.getElementById('btnMoreMenu');
+      if (!menu || !btn) return;
+      menu.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
     // Bind Top-Bar Chrome Controls
@@ -5805,18 +6680,61 @@
       APP.theme = APP.theme === 'dark' ? 'light' : 'dark';
       saveAppState();
       renderShellAndActiveView();
+      showToast(APP.theme === 'dark' ? '已切换至暗夜终端主题' : '已切换至浅色投研主题');
     });
 
     document.getElementById('btnToggleGlobalDrawer').addEventListener('click', () => {
-      document.getElementById('globalDrawer').classList.toggle('open');
+      setMoreMenuOpen(false);
+      const isOpen = document.getElementById('globalDrawer').classList.contains('open');
+      setGlobalDrawerOpen(!isOpen);
     });
-    document.getElementById('btnCloseDrawer').addEventListener('click', () => {
-      document.getElementById('globalDrawer').classList.remove('open');
+    document.getElementById('btnCloseDrawer').addEventListener('click', () => setGlobalDrawerOpen(false));
+
+    document.getElementById('btnCopyActionsJson').addEventListener('click', () => {
+      const dirtyKeys = getDirtyMacroKeys();
+      const targetKeys = dirtyKeys.length
+        ? dirtyKeys
+        : ['dli', 'lgfv3yAA', 'bankPerp5y', 't10yie', 'spread1Y1Y'];
+      const payload = {};
+      targetKeys.forEach(k => { payload[k] = APP.macro[k]; });
+      if (APP.ashare && APP.ashare.metrics && Number.isFinite(APP.ashare.metrics.marginBalTrillion)) {
+        payload.marginBalTrillion = APP.ashare.metrics.marginBalTrillion;
+      }
+      copyTextReliable(
+        JSON.stringify(payload),
+        dirtyKeys.length ? `已复制 ${dirtyKeys.length} 项修改参数的 Actions 覆盖 JSON` : '已复制低频核心参数的 Actions 覆盖 JSON 模板',
+        'GitHub Actions override_json'
+      );
     });
 
     document.getElementById('btnGlobalLiveSync').addEventListener('click', runGlobalLiveSync);
+    document.getElementById('btnDataHealth').addEventListener('click', openDataHealthModal);
+    document.getElementById('btnExitSimulation').addEventListener('click', () => exitSimulation(true));
+
+    // More Menu Wiring
+    document.getElementById('btnMoreMenu').addEventListener('click', e => {
+      e.stopPropagation();
+      const isOpen = document.getElementById('topbarMoreMenu').classList.contains('open');
+      setMoreMenuOpen(!isOpen);
+    });
+    document.addEventListener('click', e => {
+      const wrap = document.querySelector('.topbar-more-wrap');
+      if (wrap && !wrap.contains(e.target)) setMoreMenuOpen(false);
+    });
+    document.getElementById('btnMenuHealth').addEventListener('click', () => {
+      setMoreMenuOpen(false);
+      openDataHealthModal();
+    });
+    document.getElementById('btnToggleRibbon').addEventListener('click', () => {
+      setMoreMenuOpen(false);
+      APP.ribbonHidden = !APP.ribbonHidden;
+      saveAppState();
+      renderShellAndActiveView();
+      showToast(APP.ribbonHidden ? '已隐藏顶部宏观锚条，释放更多图表视野' : '已重新显示顶部宏观锚条');
+    });
 
     document.getElementById('btnExportAllJson').addEventListener('click', () => {
+      setMoreMenuOpen(false);
       const payload = {
         app: '全域跨资产投资决策总控看板',
         exportedAt: new Date().toISOString(),
@@ -5843,7 +6761,10 @@
     });
 
     const fileInput = document.getElementById('hiddenJsonFileInput');
-    document.getElementById('btnImportAllJson').addEventListener('click', () => fileInput.click());
+    document.getElementById('btnImportAllJson').addEventListener('click', () => {
+      setMoreMenuOpen(false);
+      fileInput.click();
+    });
     fileInput.addEventListener('change', e => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -5852,15 +6773,38 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           const st = parsed.state || parsed;
-          if (st.macro) APP.macro = Object.assign({}, BASE_MACRO, st.macro);
-          if (Array.isArray(st.polyMeetings) && st.polyMeetings.length === 4) APP.polyMeetings = st.polyMeetings;
-          if (st.ashare && st.ashare.metrics) APP.ashare = Object.assign({}, BASE_ASHARE, st.ashare);
-          if (st.dividendCfg) APP.dividendCfg = Object.assign({}, APP.dividendCfg, st.dividendCfg);
-          if (Array.isArray(st.techStocks) && st.techStocks.length === 7) APP.techStocks = st.techStocks;
-          if (st.cryptoScores) APP.cryptoScores = Object.assign({}, CRYPTO_SCENARIOS.live, st.cryptoScores);
-          saveAppState();
-          renderShellAndActiveView();
-          showToast('全站 JSON 快照导入成功，所有模块已联动更新');
+          if (!st || typeof st !== 'object' || (!st.macro && !st.ashare && !st.techStocks)) {
+            showToast('该 JSON 文件不包含有效的看板快照结构');
+            fileInput.value = '';
+            return;
+          }
+          const expTime = parsed.exportedAt ? parsed.exportedAt.slice(0, 19).replace('T', ' ') + ' UTC' : '未知时间';
+          const parts = [
+            st.macro ? '全局宏观锚' : null,
+            st.ashare ? 'A股情绪与仓位' : null,
+            Array.isArray(st.techStocks) ? `科技股(${st.techStocks.length}只)` : null,
+            st.cryptoScores ? '加密打分矩阵' : null
+          ].filter(Boolean).join('、');
+          openConfirmModal({
+            title: '确认导入快照备份',
+            bodyHtml: `即将导入文件 <strong>${file.name}</strong>（导出时间：<code>${expTime}</code>），包含：<strong>${parts}</strong>。<br>导入将覆盖您当前的本地参数（导入后 6 秒内仍可一键撤销）。`,
+            confirmText: '确认导入并覆盖',
+            danger: false,
+            onConfirm: () => {
+              pushUndo(`导入快照 ${file.name}`);
+              APP.simulation = null;
+              LIVE_BACKUP = null;
+              if (st.macro) APP.macro = Object.assign({}, BASE_MACRO, st.macro);
+              if (Array.isArray(st.polyMeetings) && st.polyMeetings.length === 4) APP.polyMeetings = st.polyMeetings;
+              if (st.ashare && st.ashare.metrics) APP.ashare = Object.assign({}, BASE_ASHARE, st.ashare);
+              if (st.dividendCfg) APP.dividendCfg = Object.assign({}, APP.dividendCfg, st.dividendCfg);
+              if (Array.isArray(st.techStocks) && st.techStocks.length === 7) APP.techStocks = st.techStocks;
+              if (st.cryptoScores) APP.cryptoScores = Object.assign({}, CRYPTO_SCENARIOS.live, st.cryptoScores);
+              saveAppState();
+              renderShellAndActiveView();
+              showToast('快照导入成功，全站模块已联动更新', { undo: true });
+            }
+          });
         } catch (err) {
           showToast('JSON 文件解析失败，请确认备份格式正确');
         }
@@ -5870,31 +6814,77 @@
     });
 
     document.getElementById('btnResetAll').addEventListener('click', () => {
-      const keepTheme = APP.theme;
-      const keepTab = APP.activeTab;
-      APP = createInitialState();
-      APP.theme = keepTheme;
-      APP.activeTab = keepTab;
-      LAST_SERVER_SNAPSHOT_UTC = '';
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      document.getElementById('globalSyncDot').className = 'status-dot';
-      if (SERVER_SNAPSHOT) {
-        applyServerSnapshot(SERVER_SNAPSHOT);
-        saveAppState();
-        renderShellAndActiveView();
-        const cst = (SERVER_SNAPSHOT.meta && SERVER_SNAPSHOT.meta.updatedAtCst) || '最新快照';
-        showToast(`已重置为最新 GitHub Actions 定时快照 (${cst})`);
-      } else {
-        renderShellAndActiveView();
-        showToast('已恢复全站 2026-12-21 出厂核验基准数据');
-      }
+      setMoreMenuOpen(false);
+      const changes = countTotalCustomChanges();
+      const targetLabel = SERVER_SNAPSHOT && SERVER_SNAPSHOT.meta
+        ? `最新云端实盘快照 (${SERVER_SNAPSHOT.meta.updatedAtCst})`
+        : '2026-12-21 内置核验基准';
+      openConfirmModal({
+        title: '确认恢复最新实盘基准？',
+        bodyHtml: `将清除您当前的 <strong>${APP.simulation ? `「${APP.simulation.label}」模拟推演` : `${changes} 项本地自定义校准`}</strong>，恢复为 <strong>${targetLabel}</strong>。<br><span style="color:var(--ink-muted);font-size:12px;">提示：确认后 6 秒内仍可通过右下角「撤销」按钮一键找回。</span>`,
+        confirmText: '确认恢复实盘基准',
+        danger: true,
+        onConfirm: () => {
+          pushUndo('恢复最新实盘基准');
+          const keepTheme = APP.theme;
+          const keepTab = APP.activeTab;
+          const keepSubTabs = Object.assign({}, APP.subTabs);
+          const keepRibbon = APP.ribbonHidden;
+          const keepSidebar = APP.sidebarCollapsed;
+          APP = getLatestBaseline();
+          APP.theme = keepTheme;
+          APP.activeTab = keepTab;
+          APP.subTabs = keepSubTabs;
+          APP.ribbonHidden = keepRibbon;
+          APP.sidebarCollapsed = keepSidebar;
+          APP.simulation = null;
+          LIVE_BACKUP = null;
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          saveAppState();
+          renderShellAndActiveView();
+          showToast(`已恢复为 ${targetLabel}`, { undo: true, duration: 6500 });
+        }
+      });
     });
 
+    // Global Keyboard Shortcuts (Non-intrusive: disabled while typing in any input)
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         closeModal();
-        document.getElementById('globalDrawer').classList.remove('open');
+        setMoreMenuOpen(false);
+        setGlobalDrawerOpen(false);
+        hideTip();
+        return;
       }
+      if (e.metaKey || e.ctrlKey || e.altKey || isUserActivelyEditing()) return;
+      if (e.key >= '1' && e.key <= '6') {
+        const idx = Number(e.key) - 1;
+        if (VALID_TABS[idx]) jumpToDomain(VALID_TABS[idx]);
+      } else if (e.key === 'g' || e.key === 'G') {
+        e.preventDefault();
+        const isOpen = document.getElementById('globalDrawer').classList.contains('open');
+        setGlobalDrawerOpen(!isOpen);
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        runGlobalLiveSync();
+      } else if (e.key === '/') {
+        const searchInp = document.getElementById('inpDivSearch');
+        if (APP.activeTab === 'dividend' && searchInp) {
+          e.preventDefault();
+          searchInp.focus();
+        }
+      }
+    });
+
+    // Scroll compact topbar polish
+    window.addEventListener('scroll', () => {
+      const tb = document.getElementById('appTopbar');
+      if (tb) tb.classList.toggle('is-scrolled', window.scrollY > 48);
+    }, { passive: true });
+
+    // Browser Back/Forward URL Hash routing
+    window.addEventListener('hashchange', () => {
+      if (applyHashToApp()) renderShellAndActiveView();
     });
 
     // Listen for optional host themechange event
@@ -5902,8 +6892,10 @@
 
     // Initialize Application
     loadAppState();
+    applyHashToApp();
     buildGlobalCalibrationDrawer();
     renderShellAndActiveView();
+    syncHashFromApp();
     hydrateFromServerSnapshot(false);
   })();
   </script>

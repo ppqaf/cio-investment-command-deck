@@ -8,8 +8,32 @@ on:
     - cron: "30 10 * * 1-5"
   workflow_dispatch:
     inputs:
+      dli:
+        description: "美元流动性指数 DLI (0-100，留空保持当前值，例 68)"
+        required: false
+        default: ""
+      lgfv3y_aa:
+        description: "3Y AA 城投债收益率 (%)（留空不改，例 2.05）"
+        required: false
+        default: ""
+      bank_perp_5y:
+        description: "5Y 大行二永债收益率 (%)（留空不改，例 1.86）"
+        required: false
+        default: ""
+      t10yie:
+        description: "10Y 盈亏平衡通胀预期 T10YIE (%)（留空不改，例 2.14）"
+        required: false
+        default: ""
+      spread_1y1y:
+        description: "1Y1Y OIS − EFFR 利差 (bp)（留空不改，例 30）"
+        required: false
+        default: ""
+      margin_bal:
+        description: "A股两市融资余额 (万亿元)（留空不改，例 2.19）"
+        required: false
+        default: ""
       override_json:
-        description: '可选手动覆盖JSON（如 {"dli":66,"lgfv3yAA":2.02,"bankPerp5y":1.84,"t10yie":2.16}，留空则纯自动抓取）'
+        description: "高级：批量 JSON 覆盖（可在看板「基准调参」抽屉一键复制，留空忽略）"
         required: false
         default: ""
 
@@ -38,13 +62,22 @@ jobs:
 
       - name: Fetch latest cross-asset market snapshot
         env:
+          IN_DLI: ${{ github.event.inputs.dli }}
+          IN_LGFV3Y_AA: ${{ github.event.inputs.lgfv3y_aa }}
+          IN_BANK_PERP_5Y: ${{ github.event.inputs.bank_perp_5y }}
+          IN_T10YIE: ${{ github.event.inputs.t10yie }}
+          IN_SPREAD_1Y1Y: ${{ github.event.inputs.spread_1y1y }}
+          IN_MARGIN_BAL: ${{ github.event.inputs.margin_bal }}
           OVERRIDE_JSON: ${{ github.event.inputs.override_json }}
         run: |
-          if [ -n "$OVERRIDE_JSON" ]; then
-            python3 scripts/update_data.py --override-json "$OVERRIDE_JSON"
-          else
-            python3 scripts/update_data.py
-          fi
+          python3 scripts/update_data.py \
+            --dli "$IN_DLI" \
+            --lgfv3y-aa "$IN_LGFV3Y_AA" \
+            --bank-perp-5y "$IN_BANK_PERP_5Y" \
+            --t10yie "$IN_T10YIE" \
+            --spread-1y1y "$IN_SPREAD_1Y1Y" \
+            --margin-bal "$IN_MARGIN_BAL" \
+            --override-json "$OVERRIDE_JSON"
 
       - name: Commit and push snapshot if updated
         run: |
