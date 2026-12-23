@@ -1,8 +1,8 @@
 {
   "meta": {
-    "updatedAtUtc": "2026-12-23T15:47:50Z",
-    "updatedAtCst": "2026-12-23 23:47 CST",
-    "tradeDate": "2026-12-23",
+    "updatedAtUtc": "2026-12-23T17:28:04Z",
+    "updatedAtCst": "2026-12-24 01:28 CST",
+    "tradeDate": "2026-12-24",
     "sourcesOk": [
       "CFETS中债曲线(2026-12-23)",
       "东财A股+AH溢价",
@@ -18,7 +18,7 @@
     "runner": "github-actions"
   },
   "macro": {
-    "timestampLabel": "云端自动快照：2026-12-23 23:47 CST（9 组数据源正常）",
+    "timestampLabel": "云端自动快照：2026-12-24 01:28 CST（9 组数据源正常）",
     "cgb1y": 1.0414,
     "cgb3y": 1.1217,
     "cgb5y": 1.2755,
@@ -30,35 +30,35 @@
     "omoRate": 1.25,
     "dr007": 1.33,
     "ncd1y": 1.403,
-    "usdcnh": 6.7113,
+    "usdcnh": 6.7111,
     "ahPremium": 133.81,
-    "dgs10": 5.02,
-    "ust2y": 4.87,
+    "dgs10": 5.03,
+    "ust2y": 4.86,
     "t10yie": 2.14,
-    "dxy": 106.44,
+    "dxy": 106.37,
     "vix": 17.35,
     "dli": 68,
     "fedHawk": 3.1,
     "fedDelta": -0.08,
     "fedDate": "2026-12-18",
     "fedDispersion": 1.58,
-    "usdjpy": 161.9,
+    "usdjpy": 161.82,
     "bojRate": 1.5,
-    "sp500": 7330.71,
-    "sp500FwdPe": 17.32,
-    "nasdaq": 24828.8,
-    "ndq100FwdPe": 18.45,
-    "wti": 81.08,
-    "goldPrice": 3561.89,
-    "gldPrice": 327.82,
+    "sp500": 7337.83,
+    "sp500FwdPe": 17.34,
+    "nasdaq": 24851.03,
+    "ndq100FwdPe": 18.46,
+    "wti": 81.53,
+    "goldPrice": 3580.0,
+    "gldPrice": 329.87,
     "spread1Y1Y": 30,
     "spread2Y1Y": -30,
     "cutMonths": 15,
     "levPct": 5,
     "goldEtf2W": 24,
     "btcEtf5D": -9.02,
-    "btcPrice": 46433,
-    "ethPrice": 1493,
+    "btcPrice": 46841,
+    "ethPrice": 1505,
     "comexGold": 3613.1
   },
   "ashare": {
@@ -103,7 +103,7 @@
       "label": "2027年1月会议",
       "date": "2027-01-27",
       "url": "https://polymarket.com/zh/event/fed-decision-in-january-20260729233815502",
-      "vol": "$24,120,777",
+      "vol": "$24,156,664",
       "cut50": 0,
       "cut25": 0.4,
       "hold": 12,
@@ -119,10 +119,10 @@
       "label": "2027年3月会议",
       "date": "2027-03-17",
       "url": "https://polymarket.com/zh/event/fed-decision-in-march-2027",
-      "vol": "$1,400,034",
+      "vol": "$1,412,831",
       "cut50": 2,
       "cut25": 3,
-      "hold": 34,
+      "hold": 36,
       "hike25": 60,
       "hike50": 1,
       "cut25Label": "3%",
@@ -139,7 +139,7 @@
       "cut50": 2,
       "cut25": 8,
       "hold": 64,
-      "hike25": 25,
+      "hike25": 24,
       "hike50": 2,
       "cut25Label": "8%",
       "lead": "维持不变 (64%)",
@@ -151,7 +151,7 @@
       "label": "2027年6月会议",
       "date": "2027-06-09",
       "url": "https://polymarket.com/zh/event/fed-decision-in-june-2027",
-      "vol": "$149,186",
+      "vol": "$149,286",
       "cut50": 1,
       "cut25": 4,
       "hold": 60,
@@ -165,7 +165,7 @@
   "etf513530": {
     "price": 1.505,
     "prevClose": 1.486,
-    "tradeDate": "2026-12-23"
+    "tradeDate": "2026-12-24"
   },
   "vixSeries": [
     {
@@ -229,7 +229,7 @@
     "00700.HK": {
       "close": 360.6,
       "prevClose": 344.6,
-      "snapDate": "自动同步 (2026-12-23)",
+      "snapDate": "自动同步 (2026-12-24)",
       "appendHistory": [
         [
           "12-22",
@@ -238,13 +238,17 @@
         [
           "12-23",
           360.6
+        ],
+        [
+          "12-24",
+          360.6
         ]
       ]
     },
     "NVDA": {
-      "close": 135.84,
+      "close": 136.34,
       "prevClose": 134.93,
-      "snapDate": "自动同步 (2026-12-23)",
+      "snapDate": "自动同步 (2026-12-24)",
       "appendHistory": [
         [
           "12-22",
@@ -253,13 +257,17 @@
         [
           "12-23",
           135.84
+        ],
+        [
+          "12-24",
+          136.34
         ]
       ]
     },
     "MSFT": {
-      "close": 456.66,
+      "close": 457.47,
       "prevClose": 458.91,
-      "snapDate": "自动同步 (2026-12-23)",
+      "snapDate": "自动同步 (2026-12-24)",
       "appendHistory": [
         [
           "12-22",
@@ -268,13 +276,17 @@
         [
           "12-23",
           456.66
+        ],
+        [
+          "12-24",
+          457.47
         ]
       ]
     },
     "AMZN": {
-      "close": 270.91,
+      "close": 271.39,
       "prevClose": 272.83,
-      "snapDate": "自动同步 (2026-12-23)",
+      "snapDate": "自动同步 (2026-12-24)",
       "appendHistory": [
         [
           "12-22",
@@ -283,13 +295,17 @@
         [
           "12-23",
           270.91
+        ],
+        [
+          "12-24",
+          271.39
         ]
       ]
     },
     "GOOGL": {
-      "close": 288.3,
+      "close": 288.25,
       "prevClose": 289.92,
-      "snapDate": "自动同步 (2026-12-23)",
+      "snapDate": "自动同步 (2026-12-24)",
       "appendHistory": [
         [
           "12-22",
@@ -298,13 +314,17 @@
         [
           "12-23",
           288.3
+        ],
+        [
+          "12-24",
+          288.25
         ]
       ]
     },
     "INTC": {
-      "close": 56.3,
+      "close": 56.27,
       "prevClose": 56.87,
-      "snapDate": "自动同步 (2026-12-23)",
+      "snapDate": "自动同步 (2026-12-24)",
       "appendHistory": [
         [
           "12-22",
@@ -313,13 +333,17 @@
         [
           "12-23",
           56.3
+        ],
+        [
+          "12-24",
+          56.27
         ]
       ]
     },
     "TSM": {
-      "close": 343.25,
+      "close": 344.62,
       "prevClose": 347.09,
-      "snapDate": "自动同步 (2026-12-23)",
+      "snapDate": "自动同步 (2026-12-24)",
       "appendHistory": [
         [
           "12-22",
@@ -328,6 +352,10 @@
         [
           "12-23",
           343.25
+        ],
+        [
+          "12-24",
+          344.62
         ]
       ]
     }
