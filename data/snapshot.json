@@ -1,10 +1,10 @@
 {
   "meta": {
-    "updatedAtUtc": "2026-12-24T06:33:31Z",
-    "updatedAtCst": "2026-12-24 14:33 CST",
-    "tradeDate": "2026-12-24",
+    "updatedAtUtc": "2026-12-24T17:22:44Z",
+    "updatedAtCst": "2026-12-25 01:22 CST",
+    "tradeDate": "2026-12-25",
     "sourcesOk": [
-      "CFETS中债曲线(2026-12-23)",
+      "CFETS中债曲线(2026-12-24)",
       "东财A股+AH溢价",
       "全球宏观/美债(9/9)",
       "核心科技7龙头(7/7)",
@@ -13,108 +13,108 @@
       "Coinbase(BTC/ETH/PAXG)",
       "宏观边际鹰鸽(2026-12-18)",
       "Polymarket(4/4会议)",
-      "港元(7.8363)+恒指期指(+75点)",
-      "南向资金(12-23 -19.2亿)",
-      "港交所沽空(12-23 17.2%)"
+      "港元(7.8387)+恒指期指(+75点)",
+      "南向资金(12-24 +6.6亿)",
+      "港交所沽空(12-24 19.6%)"
     ],
     "sourcesFailed": [],
     "runner": "github-actions"
   },
   "macro": {
-    "timestampLabel": "云端自动快照：2026-12-24 14:33 CST（12 组数据源正常）",
-    "cgb1y": 1.0414,
-    "cgb3y": 1.1217,
-    "cgb5y": 1.2755,
-    "cgb10y": 1.5255,
-    "cgb30y": 1.94,
+    "timestampLabel": "云端自动快照：2026-12-25 01:22 CST（12 组数据源正常）",
+    "cgb1y": 1.0449,
+    "cgb3y": 1.1168,
+    "cgb5y": 1.2756,
+    "cgb10y": 1.536,
+    "cgb30y": 1.9505,
     "cdb10y": 1.637,
     "lgfv3yAA": 2.05,
     "bankPerp5y": 1.86,
     "omoRate": 1.25,
     "dr007": 1.33,
     "ncd1y": 1.403,
-    "usdcnh": 6.6853,
-    "ahPremium": 132.97,
-    "dgs10": 5.01,
-    "ust2y": 4.85,
+    "usdcnh": 6.6805,
+    "ahPremium": 132.99,
+    "dgs10": 5.03,
+    "ust2y": 4.86,
     "t10yie": 2.14,
-    "dxy": 106.23,
+    "dxy": 106.06,
     "vix": 15.68,
     "dli": 68,
     "fedHawk": 3.1,
     "fedDelta": -0.08,
     "fedDate": "2026-12-18",
     "fedDispersion": 1.58,
-    "usdjpy": 161.89,
+    "usdjpy": 161.87,
     "bojRate": 1.5,
-    "sp500": 7378.44,
-    "sp500FwdPe": 17.43,
-    "nasdaq": 25028.96,
-    "ndq100FwdPe": 18.59,
-    "wti": 80.58,
-    "goldPrice": 3630.13,
-    "gldPrice": 331.31,
+    "sp500": 7433.17,
+    "sp500FwdPe": 17.56,
+    "nasdaq": 25215.24,
+    "ndq100FwdPe": 18.73,
+    "wti": 81.04,
+    "goldPrice": 3609.68,
+    "gldPrice": 332.81,
     "spread1Y1Y": 30,
     "spread2Y1Y": -30,
     "cutMonths": 15,
     "levPct": 5,
     "goldEtf2W": 24,
     "btcEtf5D": -9.02,
-    "btcPrice": 47782,
-    "ethPrice": 1547,
+    "btcPrice": 49787,
+    "ethPrice": 1582,
     "comexGold": 3613.1,
-    "usdhkd": 7.8363,
+    "usdhkd": 7.8387,
     "usdhkdPrev": 7.835,
-    "usdhkdChgPips": 13,
-    "southboundNet": -19.23,
-    "southbound5d": -123.94,
-    "southbound10d": 106.41,
-    "southboundDate": "2026-12-23",
+    "usdhkdChgPips": 37,
+    "southboundNet": 6.64,
+    "southbound5d": -139.65,
+    "southbound10d": 189.41,
+    "southboundDate": "2026-12-24",
     "hsiSpot": 22697.41,
     "hsiSpotChgPct": 0.46,
     "hsiFuture": 22772.4,
     "hsiBasis": 75.0,
     "hsiBasisPct": 0.33,
     "hsiFutOi": 18998,
-    "hkShortRatio": 17.22,
-    "hkShortDate": "2026-12-23",
-    "hkTurnoverYi": 1825.9,
-    "tencentShortRatio": 14.29,
-    "tencentShortAmtYi": 20.49
+    "hkShortRatio": 19.58,
+    "hkShortDate": "2026-12-24",
+    "hkTurnoverYi": 934.0,
+    "tencentShortRatio": 20.43,
+    "tencentShortAmtYi": 7.4
   },
   "ashare": {
     "indices": {
       "sh": {
         "code": "000001",
         "name": "上证指数",
-        "price": 3581.66,
-        "chgPct": 0.08
+        "price": 3583.72,
+        "chgPct": 0.14
       },
       "sz": {
         "code": "399001",
         "name": "深证成指",
-        "price": 10483.18,
-        "chgPct": 0.44
+        "price": 10478.06,
+        "chgPct": 0.39
       },
       "cyb": {
         "code": "399006",
         "name": "创业板指",
-        "price": 2238.09,
+        "price": 2238.04,
         "chgPct": 0.48
       },
       "hs300": {
         "code": "000300",
         "name": "沪深300",
-        "price": 3927.98,
-        "chgPct": -0.04
+        "price": 3929.5,
+        "chgPct": 0.0
       },
-      "totalAmtYi": 10663.6
+      "totalAmtYi": 11982.7
     },
     "metrics": {
-      "advCount": 2662,
-      "decCount": 2406,
-      "advPct": 52.53,
-      "turnoverTrillion": 1.07
+      "advCount": 2746,
+      "decCount": 2304,
+      "advPct": 54.38,
+      "turnoverTrillion": 1.2
     }
   },
   "polyMeetings": [
@@ -124,10 +124,10 @@
       "label": "2027年1月会议",
       "date": "2027-01-27",
       "url": "https://polymarket.com/zh/event/fed-decision-in-january-20260729233815502",
-      "vol": "$24,489,969",
+      "vol": "$24,871,135",
       "cut50": 0,
       "cut25": 0.4,
-      "hold": 10,
+      "hold": 12,
       "hike25": 88,
       "hike50": 1,
       "cut25Label": "<1%",
@@ -140,10 +140,10 @@
       "label": "2027年3月会议",
       "date": "2027-03-17",
       "url": "https://polymarket.com/zh/event/fed-decision-in-march-2027",
-      "vol": "$1,514,153",
+      "vol": "$1,517,809",
       "cut50": 1,
       "cut25": 3,
-      "hold": 32,
+      "hold": 34,
       "hike25": 62,
       "hike50": 1,
       "cut25Label": "3%",
@@ -156,7 +156,7 @@
       "label": "2027年4月会议",
       "date": "2027-04-28",
       "url": "https://polymarket.com/zh/event/fed-decision-in-april-2027",
-      "vol": "$412,127",
+      "vol": "$414,825",
       "cut50": 2,
       "cut25": 8,
       "hold": 64,
@@ -172,7 +172,7 @@
       "label": "2027年6月会议",
       "date": "2027-06-09",
       "url": "https://polymarket.com/zh/event/fed-decision-in-june-2027",
-      "vol": "$166,467",
+      "vol": "$166,516",
       "cut50": 1,
       "cut25": 4,
       "hold": 62,
@@ -184,9 +184,9 @@
     }
   ],
   "etf513530": {
-    "price": 1.501,
+    "price": 1.5,
     "prevClose": 1.505,
-    "tradeDate": "2026-12-24"
+    "tradeDate": "2026-12-25"
   },
   "vixSeries": [
     {
@@ -250,7 +250,7 @@
     "00700.HK": {
       "close": 359.0,
       "prevClose": 360.6,
-      "snapDate": "自动同步 (2026-12-24)",
+      "snapDate": "自动同步 (2026-12-25)",
       "appendHistory": [
         [
           "12-22",
@@ -263,13 +263,17 @@
         [
           "12-24",
           359.0
+        ],
+        [
+          "12-25",
+          359.0
         ]
       ]
     },
     "NVDA": {
-      "close": 140.81,
-      "prevClose": 134.93,
-      "snapDate": "自动同步 (2026-12-24)",
+      "close": 142.42,
+      "prevClose": 140.81,
+      "snapDate": "自动同步 (2026-12-25)",
       "appendHistory": [
         [
           "12-22",
@@ -282,13 +286,17 @@
         [
           "12-24",
           140.81
+        ],
+        [
+          "12-25",
+          142.42
         ]
       ]
     },
     "MSFT": {
-      "close": 460.21,
-      "prevClose": 458.91,
-      "snapDate": "自动同步 (2026-12-24)",
+      "close": 464.23,
+      "prevClose": 460.21,
+      "snapDate": "自动同步 (2026-12-25)",
       "appendHistory": [
         [
           "12-22",
@@ -301,13 +309,17 @@
         [
           "12-24",
           460.21
+        ],
+        [
+          "12-25",
+          464.23
         ]
       ]
     },
     "AMZN": {
-      "close": 273.24,
-      "prevClose": 272.83,
-      "snapDate": "自动同步 (2026-12-24)",
+      "close": 273.5,
+      "prevClose": 273.24,
+      "snapDate": "自动同步 (2026-12-25)",
       "appendHistory": [
         [
           "12-22",
@@ -320,13 +332,17 @@
         [
           "12-24",
           273.24
+        ],
+        [
+          "12-25",
+          273.5
         ]
       ]
     },
     "GOOGL": {
-      "close": 289.42,
-      "prevClose": 289.92,
-      "snapDate": "自动同步 (2026-12-24)",
+      "close": 292.59,
+      "prevClose": 289.42,
+      "snapDate": "自动同步 (2026-12-25)",
       "appendHistory": [
         [
           "12-22",
@@ -339,13 +355,17 @@
         [
           "12-24",
           289.42
+        ],
+        [
+          "12-25",
+          292.59
         ]
       ]
     },
     "INTC": {
-      "close": 58.0,
-      "prevClose": 56.87,
-      "snapDate": "自动同步 (2026-12-24)",
+      "close": 57.63,
+      "prevClose": 58.0,
+      "snapDate": "自动同步 (2026-12-25)",
       "appendHistory": [
         [
           "12-22",
@@ -358,13 +378,17 @@
         [
           "12-24",
           58.0
+        ],
+        [
+          "12-25",
+          57.63
         ]
       ]
     },
     "TSM": {
-      "close": 349.85,
-      "prevClose": 347.09,
-      "snapDate": "自动同步 (2026-12-24)",
+      "close": 350.07,
+      "prevClose": 349.85,
+      "snapDate": "自动同步 (2026-12-25)",
       "appendHistory": [
         [
           "12-22",
@@ -377,16 +401,16 @@
         [
           "12-24",
           349.85
+        ],
+        [
+          "12-25",
+          350.07
         ]
       ]
     }
   },
   "hkFlow": {
     "southboundSeries": [
-      {
-        "d": "12-10",
-        "v": -76.36
-      },
       {
         "d": "12-11",
         "v": 88.19
@@ -422,6 +446,10 @@
       {
         "d": "12-23",
         "v": -19.23
+      },
+      {
+        "d": "12-24",
+        "v": 6.64
       }
     ],
     "unlockMonthly": [
