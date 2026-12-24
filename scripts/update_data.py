@@ -17,8 +17,10 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import gzip
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -30,6 +32,30 @@ DATA_DIR = ROOT_DIR / "data"
 SNAPSHOT_PATH = DATA_DIR / "snapshot.json"
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+
+# 48-month HK Monthly Unlock Schedule (2023-07 to 2027-06, unit: 亿港元, Source: Wind 解禁市值口径)
+HK_UNLOCK_48M: list[dict[str, Any]] = [
+    # 2023-07 ~ 2024-06 (avg 58.42)
+    {"ym": "2023-07", "amt": 121.5}, {"ym": "2023-08", "amt": 6.0}, {"ym": "2023-09", "amt": 9.7},
+    {"ym": "2023-10", "amt": 46.2}, {"ym": "2023-11", "amt": 16.1}, {"ym": "2023-12", "amt": 18.5},
+    {"ym": "2024-01", "amt": 10.0}, {"ym": "2024-02", "amt": 34.9}, {"ym": "2024-03", "amt": 26.9},
+    {"ym": "2024-04", "amt": 275.1}, {"ym": "2024-05", "amt": 39.1}, {"ym": "2024-06", "amt": 97.1},
+    # 2024-07 ~ 2025-06 (avg 272.84)
+    {"ym": "2024-07", "amt": 16.7}, {"ym": "2024-08", "amt": 13.7}, {"ym": "2024-09", "amt": 24.3},
+    {"ym": "2024-10", "amt": 10.3}, {"ym": "2024-11", "amt": 196.8}, {"ym": "2024-12", "amt": 300.1},
+    {"ym": "2025-01", "amt": 142.4}, {"ym": "2025-02", "amt": 118.7}, {"ym": "2025-03", "amt": 244.0},
+    {"ym": "2025-04", "amt": 684.9}, {"ym": "2025-05", "amt": 287.2}, {"ym": "2025-06", "amt": 1234.9},
+    # 2025-07 ~ 2026-06 (avg 575.06)
+    {"ym": "2025-07", "amt": 535.2}, {"ym": "2025-08", "amt": 176.2}, {"ym": "2025-09", "amt": 120.6},
+    {"ym": "2025-10", "amt": 621.5}, {"ym": "2025-11", "amt": 668.4}, {"ym": "2025-12", "amt": 1135.6},
+    {"ym": "2026-01", "amt": 493.7}, {"ym": "2026-02", "amt": 757.4}, {"ym": "2026-03", "amt": 1207.0},
+    {"ym": "2026-04", "amt": 289.2}, {"ym": "2026-05", "amt": 260.2}, {"ym": "2026-06", "amt": 635.7},
+    # 2026-07 ~ 2027-06 (avg 1698.43)
+    {"ym": "2026-07", "amt": 1784.0}, {"ym": "2026-08", "amt": 535.0}, {"ym": "2026-09", "amt": 4296.8},
+    {"ym": "2026-10", "amt": 1091.8}, {"ym": "2026-11", "amt": 469.4}, {"ym": "2026-12", "amt": 1591.5},
+    {"ym": "2027-01", "amt": 4916.0}, {"ym": "2027-02", "amt": 371.0}, {"ym": "2027-03", "amt": 1738.8},
+    {"ym": "2027-04", "amt": 833.1}, {"ym": "2027-05", "amt": 1423.2}, {"ym": "2027-06", "amt": 1330.6},
+]
 
 DEFAULT_SNAPSHOT: dict[str, Any] = {
     "meta": {
@@ -55,6 +81,24 @@ DEFAULT_SNAPSHOT: dict[str, Any] = {
         "ncd1y": 1.403,
         "usdcnh": 6.7159,
         "ahPremium": 135.40,
+        "usdhkd": 7.8369,
+        "usdhkdPrev": 7.8350,
+        "usdhkdChgPips": 19,
+        "southboundNet": -19.23,
+        "southbound5d": -123.94,
+        "southbound10d": 106.42,
+        "southboundDate": "2026-12-23",
+        "hsiSpot": 22656.30,
+        "hsiSpotChgPct": 0.28,
+        "hsiFuture": 22710.30,
+        "hsiBasis": 54.0,
+        "hsiBasisPct": 0.24,
+        "hsiFutOi": 14018,
+        "hkShortRatio": 17.22,
+        "hkShortDate": "2026-12-23",
+        "hkTurnoverYi": 1825.9,
+        "tencentShortRatio": 14.29,
+        "tencentShortAmtYi": 20.49,
         "dgs10": 4.99,
         "ust2y": 4.81,
         "t10yie": 2.14,
@@ -82,6 +126,15 @@ DEFAULT_SNAPSHOT: dict[str, Any] = {
         "btcEtf5D": -9.02,
         "btcPrice": 46324,
         "ethPrice": 1536
+    },
+    "hkFlow": {
+        "southboundSeries": [
+            {"d": "12-10", "v": -76.36}, {"d": "12-11", "v": 88.19}, {"d": "12-14", "v": 50.69},
+            {"d": "12-15", "v": 102.77}, {"d": "12-16", "v": 65.07}, {"d": "12-17", "v": 22.35},
+            {"d": "12-18", "v": -126.49}, {"d": "12-21", "v": 13.51}, {"d": "12-22", "v": -14.08},
+            {"d": "12-23", "v": -19.23}
+        ],
+        "unlockMonthly": HK_UNLOCK_48M
     },
     "ashare": {
         "indices": {
@@ -486,6 +539,200 @@ def fetch_polymarket_fomc(snap: dict[str, Any], ok: list[str], failed: list[str]
         failed.append("Polymarket")
 
 
+def fetch_sina_hk_fx_and_futures(
+    snap: dict[str, Any], ok: list[str], failed: list[str], trade_date: str
+) -> None:
+    """Fetch live USD/HKD, HSI spot, HSI main futures (high/low water basis), and Tencent backup quote."""
+    fx_ok = False
+    basis_ok = False
+    try:
+        raw = http_get_text(
+            "https://hq.sinajs.cn/list=hf_HSI,rt_hkHSI,fx_susdhkd,rt_hk00700",
+            headers={"Referer": "https://finance.sina.com.cn/"},
+            timeout=10,
+        )
+        kv: dict[str, list[str]] = {}
+        for line in raw.splitlines():
+            m = re.match(r'^var\s+hq_str_(\w+)="(.*)";?$', line.strip())
+            if m and m.group(2):
+                kv[m.group(1)] = m.group(2).split(",")
+
+        # 1. USD/HKD FX
+        fx = kv.get("fx_susdhkd") or []
+        if len(fx) >= 9:
+            cur = float(fx[1] or 0)
+            prev = float(fx[3] or fx[5] or cur)
+            if 7.65 < cur < 7.95:
+                snap["macro"]["usdhkd"] = round(cur, 4)
+                if 7.65 < prev < 7.95:
+                    snap["macro"]["usdhkdPrev"] = round(prev, 4)
+                    snap["macro"]["usdhkdChgPips"] = int(round((cur - prev) * 10000))
+                fx_ok = True
+
+        # 2. HSI Spot & HSI Main Futures -> Basis (High Water / Low Water)
+        spot_arr = kv.get("rt_hkHSI") or []
+        fut_arr = kv.get("hf_HSI") or []
+        spot_px = float(spot_arr[6]) if len(spot_arr) > 6 and spot_arr[6] else 0.0
+        spot_chg = float(spot_arr[8]) if len(spot_arr) > 8 and spot_arr[8] else 0.0
+        fut_px = float(fut_arr[0]) if len(fut_arr) > 0 and fut_arr[0] else 0.0
+        fut_oi = int(float(fut_arr[14])) if len(fut_arr) > 14 and fut_arr[14] else 0
+        if spot_px > 5000 and fut_px > 5000:
+            basis = round(fut_px - spot_px, 1)
+            basis_pct = round((basis / spot_px) * 100.0, 2)
+            snap["macro"]["hsiSpot"] = round(spot_px, 2)
+            snap["macro"]["hsiSpotChgPct"] = round(spot_chg, 2)
+            snap["macro"]["hsiFuture"] = round(fut_px, 2)
+            snap["macro"]["hsiBasis"] = basis
+            snap["macro"]["hsiBasisPct"] = basis_pct
+            if fut_oi > 0:
+                snap["macro"]["hsiFutOi"] = fut_oi
+            basis_ok = True
+
+        # 3. Backup Tencent 00700.HK quote whenever Eastmoney tech batch failed or was stale
+        tc = kv.get("rt_hk00700") or []
+        if len(tc) > 6 and tc[6] and tc[3]:
+            tc_close = float(tc[6])
+            tc_prev = float(tc[3])
+            em_tech_ok = any(x.startswith("核心科技7龙头") for x in ok)
+            if tc_close > 50 and not em_tech_ok:
+                snap.setdefault("techUpdates", {})["00700.HK"] = {
+                    "close": round(tc_close, 2),
+                    "prevClose": round(tc_prev, 2),
+                    "snapDate": f"新浪同步 ({trade_date})",
+                    "appendHistory": [[trade_date[5:], round(tc_close, 2)]],
+                }
+    except Exception:
+        pass
+
+    # Fallback USD/HKD via Open Exchange Rates if Sina FX failed
+    if not fx_ok:
+        try:
+            er = http_get_json("https://open.er-api.com/v6/latest/USD", timeout=10)
+            hkd = float((er.get("rates") or {}).get("HKD") or 0)
+            if 7.65 < hkd < 7.95:
+                prev = float(snap["macro"].get("usdhkd") or hkd)
+                snap["macro"]["usdhkd"] = round(hkd, 4)
+                snap["macro"]["usdhkdPrev"] = round(prev, 4)
+                snap["macro"]["usdhkdChgPips"] = int(round((hkd - prev) * 10000))
+                fx_ok = True
+        except Exception:
+            pass
+
+    if fx_ok and basis_ok:
+        b = snap["macro"]["hsiBasis"]
+        ok.append(f"港元({snap['macro']['usdhkd']:.4f})+恒指期指({b:+.0f}点)")
+    elif fx_ok:
+        ok.append(f"港元汇率({snap['macro']['usdhkd']:.4f})")
+        failed.append("恒指期指基差")
+    elif basis_ok:
+        ok.append(f"恒指期指({snap['macro']['hsiBasis']:+.0f}点)")
+        failed.append("港元汇率")
+    else:
+        failed.append("港元与恒指期指")
+
+
+def fetch_eastmoney_southbound(snap: dict[str, Any], ok: list[str], failed: list[str]) -> None:
+    """Fetch official Southbound Stock Connect (SH+SZ) daily net buy/sell and 10-day series (亿港元)."""
+    try:
+        u = (
+            "https://datacenter-web.eastmoney.com/api/data/v1/get"
+            "?reportName=RPT_MUTUAL_DEAL_HISTORY"
+            "&columns=TRADE_DATE,MUTUAL_TYPE,NET_DEAL_AMT,BUY_AMT,SELL_AMT"
+            "&filter=(MUTUAL_TYPE%20in%20(%22002%22,%22004%22))"
+            "&pageSize=26&sortColumns=TRADE_DATE&sortTypes=-1"
+        )
+        payload = http_get_json(u, timeout=12)
+        rows = (payload.get("result") or {}).get("data") or []
+        by_dt: dict[str, float] = {}
+        for r in rows:
+            dt_str = str(r.get("TRADE_DATE", ""))[:10]
+            amt = r.get("NET_DEAL_AMT")
+            if dt_str and isinstance(amt, (int, float)):
+                # Eastmoney NET_DEAL_AMT is in 百万港元 -> divide by 100 for 亿港元
+                by_dt[dt_str] = by_dt.get(dt_str, 0.0) + float(amt) / 100.0
+        dates = sorted(by_dt.keys())[-10:]
+        if not dates:
+            raise ValueError("empty southbound history")
+        series = [{"d": d[5:], "v": round(by_dt[d], 2)} for d in dates]
+        latest_dt = dates[-1]
+        latest_net = round(by_dt[latest_dt], 2)
+        sum5 = round(sum(by_dt[d] for d in dates[-5:]), 2)
+        sum10 = round(sum(by_dt[d] for d in dates), 2)
+
+        snap["macro"]["southboundNet"] = latest_net
+        snap["macro"]["southbound5d"] = sum5
+        snap["macro"]["southbound10d"] = sum10
+        snap["macro"]["southboundDate"] = latest_dt
+        snap.setdefault("hkFlow", {})["southboundSeries"] = series
+        ok.append(f"南向资金({latest_dt[5:]} {latest_net:+.1f}亿)")
+    except Exception:
+        failed.append("南向资金")
+
+
+def fetch_hkex_short_selling(snap: dict[str, Any], ok: list[str], failed: list[str]) -> None:
+    """Fetch official HKEX Daily Quotations short-selling turnover ratio (Main Board & 700 TENCENT)."""
+    today_hk = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+    for offset in range(0, 7):
+        d = today_hk - dt.timedelta(days=offset)
+        if d.weekday() >= 5:
+            continue
+        url = f"https://www.hkex.com.hk/eng/stat/smstat/dayquot/d{d.strftime('%y%m%d')}e.htm"
+        try:
+            req = urllib.request.Request(
+                url,
+                headers={"User-Agent": UA, "Accept-Encoding": "gzip"},
+            )
+            with urllib.request.urlopen(req, timeout=16) as resp:
+                raw_bytes = resp.read()
+                if resp.headers.get("Content-Encoding") == "gzip":
+                    raw_bytes = gzip.decompress(raw_bytes)
+            txt = raw_bytes.decode("latin1", errors="ignore")
+            pos = txt.find('name = "short_selling"')
+            if pos < 0:
+                pos = txt.find("SHORT SELLING TURNOVER - DAILY REPORT")
+            if pos < 0:
+                continue
+            section = txt[pos:]
+            end_pos = section.find("PREVIOUS DAY'S ADJUSTED SHORT SELLING")
+            if end_pos > 0:
+                section = section[:end_pos]
+
+            # Parse All Designated Securities (C) short selling value & Total market turnover
+            c_idx = section.find("(C) Short Selling of all Designated Securities")
+            c_block = section[c_idx:] if c_idx >= 0 else section
+            m_ss = re.search(r"Short Selling Turnover Total Value \(\$\)\s*:\s*HKD\s+([\d,]+)", c_block)
+            m_tot = re.search(r"Total market turnover\s*:\s*HKD\s+([\d,]+)", c_block)
+            if not (m_ss and m_tot):
+                continue
+            ss_val = float(m_ss.group(1).replace(",", ""))
+            tot_val = float(m_tot.group(1).replace(",", ""))
+            if tot_val <= 0:
+                continue
+            mkt_ratio = round((ss_val / tot_val) * 100.0, 2)
+            snap["macro"]["hkShortRatio"] = mkt_ratio
+            snap["macro"]["hkShortDate"] = d.isoformat()
+            snap["macro"]["hkTurnoverYi"] = round(tot_val / 1e8, 1)
+
+            # Parse 700 TENCENT exact short selling turnover & total turnover
+            m_tc = re.search(
+                r"^\s*700\s+TENCENT\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)",
+                section,
+                re.MULTILINE,
+            )
+            if m_tc:
+                tc_ss = float(m_tc.group(2).replace(",", ""))
+                tc_tot = float(m_tc.group(4).replace(",", ""))
+                if tc_tot > 0:
+                    snap["macro"]["tencentShortRatio"] = round((tc_ss / tc_tot) * 100.0, 2)
+                    snap["macro"]["tencentShortAmtYi"] = round(tc_ss / 1e8, 2)
+
+            ok.append(f"港交所沽空({d.strftime('%m-%d')} {mkt_ratio:.1f}%)")
+            return
+        except Exception:
+            continue
+    failed.append("港交所沽空")
+
+
 def apply_manual_overrides(
     snap: dict[str, Any],
     override_raw: str,
@@ -551,6 +798,14 @@ def main() -> int:
     for k, v in DEFAULT_SNAPSHOT.items():
         if k not in snap:
             snap[k] = json.loads(json.dumps(v))
+    # Backfill newly added macro & hkFlow keys into existing snapshot files
+    for mk, mv in DEFAULT_SNAPSHOT["macro"].items():
+        if mk not in snap["macro"]:
+            snap["macro"][mk] = mv
+    if not snap.get("hkFlow", {}).get("unlockMonthly"):
+        snap.setdefault("hkFlow", {})["unlockMonthly"] = json.loads(json.dumps(HK_UNLOCK_48M))
+    if not snap.get("hkFlow", {}).get("southboundSeries"):
+        snap.setdefault("hkFlow", {})["southboundSeries"] = json.loads(json.dumps(DEFAULT_SNAPSHOT["hkFlow"]["southboundSeries"]))
 
     now_utc = dt.datetime.now(dt.timezone.utc)
     now_cst = now_utc.astimezone(dt.timezone(dt.timedelta(hours=8)))
@@ -567,6 +822,9 @@ def main() -> int:
     fetch_coinbase_crypto_gold(snap, ok, failed)
     fetch_ocmacro_fed_hawk(snap, ok, failed)
     fetch_polymarket_fomc(snap, ok, failed)
+    fetch_sina_hk_fx_and_futures(snap, ok, failed, trade_date)
+    fetch_eastmoney_southbound(snap, ok, failed)
+    fetch_hkex_short_selling(snap, ok, failed)
 
     named_overrides = {
         "dli": args.dli,

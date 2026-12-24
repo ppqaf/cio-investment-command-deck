@@ -1277,6 +1277,25 @@
       ncd1y: 1.403,
       usdcnh: 6.7159,
       ahPremium: 135.40,
+      // Hong Kong 4-Factor Capital Flow & Positioning Anchors (Auto-synced via Sina / Eastmoney / HKEX)
+      usdhkd: 7.8366,
+      usdhkdPrev: 7.8350,
+      usdhkdChgPips: 16,
+      southboundNet: -19.23,
+      southbound5d: -123.94,
+      southbound10d: 106.42,
+      southboundDate: '2026-12-23',
+      hsiSpot: 22657.87,
+      hsiSpotChgPct: 0.28,
+      hsiFuture: 22710.96,
+      hsiBasis: 53.1,
+      hsiBasisPct: 0.23,
+      hsiFutOi: 14018,
+      hkShortRatio: 17.22,
+      hkShortDate: '2026-12-23',
+      hkTurnoverYi: 1825.9,
+      tencentShortRatio: 14.29,
+      tencentShortAmtYi: 20.49,
       // US & Global Liquidity Anchors (12-18 US Close / 12-21 Asia Open)
       dgs10: 4.99,
       ust2y: 4.81,
@@ -1308,6 +1327,33 @@
       ethPrice: 1536
     };
 
+    const HK_SOUTHBOUND_SERIES = [
+      { d: '12-10', v: -76.36 }, { d: '12-11', v: 88.19 }, { d: '12-14', v: 50.69 },
+      { d: '12-15', v: 102.77 }, { d: '12-16', v: 65.07 }, { d: '12-17', v: 22.35 },
+      { d: '12-18', v: -126.49 }, { d: '12-21', v: 13.51 }, { d: '12-22', v: -14.08 },
+      { d: '12-23', v: -19.23 }
+    ];
+
+    // 48-Month HK Monthly Unlock Schedule (2023-07 to 2027-06, 亿港元, Source: Wind 解禁市值口径)
+    const HK_UNLOCK_48M = [
+      { ym: '2023-07', amt: 121.5 }, { ym: '2023-08', amt: 6.0 }, { ym: '2023-09', amt: 9.7 },
+      { ym: '2023-10', amt: 46.2 }, { ym: '2023-11', amt: 16.1 }, { ym: '2023-12', amt: 18.5 },
+      { ym: '2024-01', amt: 10.0 }, { ym: '2024-02', amt: 34.9 }, { ym: '2024-03', amt: 26.9 },
+      { ym: '2024-04', amt: 275.1 }, { ym: '2024-05', amt: 39.1 }, { ym: '2024-06', amt: 97.1 },
+      { ym: '2024-07', amt: 16.7 }, { ym: '2024-08', amt: 13.7 }, { ym: '2024-09', amt: 24.3 },
+      { ym: '2024-10', amt: 10.3 }, { ym: '2024-11', amt: 196.8 }, { ym: '2024-12', amt: 300.1 },
+      { ym: '2025-01', amt: 142.4 }, { ym: '2025-02', amt: 118.7 }, { ym: '2025-03', amt: 244.0 },
+      { ym: '2025-04', amt: 684.9 }, { ym: '2025-05', amt: 287.2 }, { ym: '2025-06', amt: 1234.9 },
+      { ym: '2025-07', amt: 535.2 }, { ym: '2025-08', amt: 176.2 }, { ym: '2025-09', amt: 120.6 },
+      { ym: '2025-10', amt: 621.5 }, { ym: '2025-11', amt: 668.4 }, { ym: '2025-12', amt: 1135.6 },
+      { ym: '2026-01', amt: 493.7 }, { ym: '2026-02', amt: 757.4 }, { ym: '2026-03', amt: 1207.0 },
+      { ym: '2026-04', amt: 289.2 }, { ym: '2026-05', amt: 260.2 }, { ym: '2026-06', amt: 635.7 },
+      { ym: '2026-07', amt: 1784.0 }, { ym: '2026-08', amt: 535.0 }, { ym: '2026-09', amt: 4296.8 },
+      { ym: '2026-10', amt: 1091.8 }, { ym: '2026-11', amt: 469.4 }, { ym: '2026-12', amt: 1591.5 },
+      { ym: '2027-01', amt: 4916.0 }, { ym: '2027-02', amt: 371.0 }, { ym: '2027-03', amt: 1738.8 },
+      { ym: '2027-04', amt: 833.1 }, { ym: '2027-05', amt: 1423.2 }, { ym: '2027-06', amt: 1330.6 }
+    ];
+
     const GLOBAL_DRAWER_FIELDS = [
       { key: 'cgb10y', label: '中国 10Y 国债 (%)', step: 0.005, src: 'auto' },
       { key: 'cgb30y', label: '中国 30Y 国债 (%)', step: 0.005, src: 'auto' },
@@ -1315,6 +1361,10 @@
       { key: 'bankPerp5y', label: '5Y 大行二永债 (%)', step: 0.01, src: 'manual' },
       { key: 'usdcnh', label: '离岸人民币 USD/CNH', step: 0.005, src: 'auto' },
       { key: 'ahPremium', label: '恒生 AH 溢价指数', step: 0.2, src: 'auto' },
+      { key: 'usdhkd', label: '美元/港元 USD/HKD', step: 0.002, src: 'auto' },
+      { key: 'southboundNet', label: '南向全天净买 (亿港元)', step: 5, src: 'auto' },
+      { key: 'hsiBasis', label: '恒指期指基差 (点)', step: 5, src: 'auto' },
+      { key: 'hkShortRatio', label: '港股大市沽空率 (%)', step: 0.5, src: 'auto' },
       { key: 'dgs10', label: '美国 10Y 美债 (%)', step: 0.01, src: 'auto' },
       { key: 't10yie', label: '10Y 通胀预期 (%)', step: 0.01, src: 'manual' },
       { key: 'fedHawk', label: '美联储鹰鸽指数', step: 0.05, src: 'auto' },
@@ -1335,7 +1385,11 @@
       PERP5Y: '<strong>5Y 大行二永债</strong><br>国有大型商业银行发行的二级资本债与永续债，流动性好、信用资质接近准主权，同期限利差走阔时是固收票息与波段优选。',
       TAX: '<strong>国开债隐含税率</strong><br>计算公式：(10Y国开 − 10Y国债) ÷ 10Y国开。国债免利息所得税而国开债征税，隐含税率偏低说明国开配置性价比相对偏弱。',
       GOLD_L: '<strong>黄金 L1–L5 拐点分级</strong><br>综合利率周期、实际利率、筹码杠杆、ETF 资金四维打分（0–100）。L1 观望 / L2 左侧底仓试探 / L3 分批建仓 / L4 趋势加仓 / L5 共振主升。',
-      FIB_MODE: '<strong>斐波那契双模式</strong><br><b>模式 B（近期回调）</b>：以近月波段高低点测算短线回踩低吸位；<b>模式 A（主跌反弹）</b>：以年度高点至低点测算中级反弹阻力位。'
+      FIB_MODE: '<strong>斐波那契双模式</strong><br><b>模式 B（近期回调）</b>：以近月波段高低点测算短线回踩低吸位；<b>模式 A（主跌反弹）</b>：以年度高点至低点测算中级反弹阻力位。',
+      USDHKD: '<strong>港元联系汇率与美元入港锚 (7.75–7.85)</strong><br>外资买港股需先把美元换成港元。<b>数值越小（逼近 7.75 强方）</b>代表增量美元大举入港；<b>数值偏大/微贬（7.81–7.85 弱方）</b>说明没有新外资入港，属于存量资金博弈。',
+      HK_SOUTHBOUND: '<strong>南向资金（港股通净买入/净卖出）</strong><br>内地资金通过沪深港股通净流入香港市场的金额（亿港元），是腾讯等核心蓝筹最重要的底部买盘托手。',
+      HK_BASIS: '<strong>大白话看懂「期指高水逼空与空头平仓」</strong><br>① <b>高水</b> = 恒指期货比现货贵（正点数），说明有人急着买期指；<br>② 如果此时<b>港元没走强（无新美元入港）</b>，说明不是新外资进场，而是原来做空的存量外资被迫买回平仓（<b>逼空/轧空</b>）；<br>③ 逼空涨得急但后劲弱，<b>勿追反弹阳线</b>，等空头平完回踩再低吸！',
+      HK_UNLOCK: '<strong>港股月度解禁金额（筹码抽血压力）</strong><br>限售股解禁会带来潜在减持供给与资金分流。即便腾讯自身无解禁，全市场天量解禁月（如 2027-01 达 4,916 亿港元）也会抽干港股流动性、压制估值弹性。'
     };
 
     function termHelp(key) {
@@ -1812,6 +1866,7 @@
         ashare: JSON.parse(JSON.stringify(BASE_ASHARE)),
         ashareCat: 'all',
         ashareChartMode: 'hs300_cgb',
+        hkUnlockView: 'recent12', // 'recent12' (2026-07~2027-06) | 'all48' (4-year trend)
         dividendCfg: {
           taxMode: 'sct',         // 'sct' (20% tax) | 'offshore'
           bondAnchorMode: 'live', // always linked to global 30Y CGB
@@ -1901,6 +1956,14 @@
       }
       if (updateStaticSeries && Array.isArray(snap.vixSeries) && snap.vixSeries.length >= 5) {
         US_VIX_SERIES.splice(0, US_VIX_SERIES.length, ...snap.vixSeries);
+      }
+      if (updateStaticSeries && snap.hkFlow && typeof snap.hkFlow === 'object') {
+        if (Array.isArray(snap.hkFlow.southboundSeries) && snap.hkFlow.southboundSeries.length >= 3) {
+          HK_SOUTHBOUND_SERIES.splice(0, HK_SOUTHBOUND_SERIES.length, ...snap.hkFlow.southboundSeries);
+        }
+        if (Array.isArray(snap.hkFlow.unlockMonthly) && snap.hkFlow.unlockMonthly.length >= 12) {
+          HK_UNLOCK_48M.splice(0, HK_UNLOCK_48M.length, ...snap.hkFlow.unlockMonthly);
+        }
       }
       if (snap.techUpdates && typeof snap.techUpdates === 'object' && Array.isArray(target.techStocks)) {
         target.techStocks.forEach(s => {
@@ -2129,6 +2192,9 @@
         if (Array.isArray(snap.vixSeries) && snap.vixSeries.length >= 5) {
           US_VIX_SERIES.splice(0, US_VIX_SERIES.length, ...snap.vixSeries);
         }
+        if (snap.hkFlow && Array.isArray(snap.hkFlow.southboundSeries) && snap.hkFlow.southboundSeries.length >= 3) {
+          HK_SOUTHBOUND_SERIES.splice(0, HK_SOUTHBOUND_SERIES.length, ...snap.hkFlow.southboundSeries);
+        }
         syncGlobalDrawerInputs();
         return { applied: false, snap };
       } catch (e) {
@@ -2161,7 +2227,7 @@
       APP.activeTab = tab;
       if (sub) {
         if (tab === 'usmacro' && ['charts', 'polymarket', 'table18'].includes(sub)) APP.subTabs.usmacro = sub;
-        else if (tab === 'cnmarket' && ['bond', 'ashare'].includes(sub)) APP.subTabs.cnmarket = sub;
+        else if (tab === 'cnmarket' && ['bond', 'ashare', 'hkflow'].includes(sub)) APP.subTabs.cnmarket = sub;
         else if (tab === 'dividend' && ['screener', 'etf513530'].includes(sub)) APP.subTabs.dividend = sub;
         else if (tab === 'techfib' && APP.techStocks.some(x => x.symbol === sub)) APP.selectedTech = sub;
         else if (tab === 'goldcrypto' && ['gold', 'crypto'].includes(sub)) APP.subTabs.goldcrypto = sub;
@@ -2550,6 +2616,200 @@
         : `紧缩边际缓和 · 观察估值与流动性修复`;
       return { earnYield, fwdErp, slope2s10s, janHike, marHike, isRed, badge, light, title };
     }
+
+    // H. Hong Kong 4-Factor Capital Flow & Positioning Engine (USD/HKD + Southbound + Futures High-Water Squeeze/Short + Monthly Unlocks)
+    function computeHkMarketModel() {
+      const m = APP.macro;
+      const usdhkd = Number(m.usdhkd) || 7.8366;
+      const chgPips = Number(m.usdhkdChgPips) || 0;
+      const bandPct = clamp(((usdhkd - 7.75) / 0.10) * 100, 0, 100);
+      const pipsToWeak = Math.max(0, Math.round((7.85 - usdhkd) * 10000));
+      const pipsToStrong = Math.max(0, Math.round((usdhkd - 7.75) * 10000));
+      const hasNewUsd = usdhkd < 7.805;
+
+      // Factor 1: USD/HKD -> Incremental Offshore USD Inflow
+      let fxLabel, fxBadge, fxLevel, fxPlain;
+      if (usdhkd <= 7.775) {
+        fxLabel = '强方热钱入港'; fxBadge = 'badge-green'; fxLevel = 'green';
+        fxPlain = `港元逼近 7.75 强方兑换保证（仅距 ${pipsToStrong} 点），增量美元正真金白银换港元入场，利好港股趋势主升。`;
+      } else if (usdhkd <= 7.805) {
+        fxLabel = '联汇中轴平稳'; fxBadge = 'badge-blue'; fxLevel = 'green';
+        fxPlain = `汇率位于 7.75–7.85 联汇中轴附近，无抽水压力，市场由南向与企业盈利主导。`;
+      } else if (usdhkd <= 7.830) {
+        fxLabel = '微贬·无增量美元'; fxBadge = 'badge-amber'; fxLevel = 'amber';
+        fxPlain = `港元微贬处于偏弱半区，说明海外暂无增量美元入港，上涨多属存量资金博弈，冲高易遇阻。`;
+      } else {
+        fxLabel = '近弱方·无增量外资'; fxBadge = 'badge-red'; fxLevel = 'red';
+        fxPlain = `港元微贬至 ${usdhkd.toFixed(4)}（距 7.85 弱方红线仅 ${pipsToWeak} 点），无增量美元入港且贴近金管局被动收水警戒带。`;
+      }
+      const fxScore = linScore(usdhkd, 7.755, 7.848, true);
+
+      // Factor 2: Southbound Connect Daily Net Buy/Sell
+      const sbNet = Number(m.southboundNet) || 0;
+      const sb5d = Number(m.southbound5d) || 0;
+      const sb10d = Number(m.southbound10d) || 0;
+      const sbDate = m.southboundDate || getSnapTradeDate();
+      let sbLabel, sbBadge, sbLevel, sbPlain;
+      if (sbNet >= 50) {
+        sbLabel = '南向大举扫货'; sbBadge = 'badge-green'; sbLevel = 'green';
+        sbPlain = `南向全天净买入 +${sbNet.toFixed(1)} 亿港元（近5日 ${sb5d >= 0 ? '+' : ''}${sb5d.toFixed(1)} 亿），内地长钱强力托底核心权重。`;
+      } else if (sbNet >= 0) {
+        sbLabel = '南向温和净买'; sbBadge = 'badge-blue'; sbLevel = 'green';
+        sbPlain = `南向全天净买入 +${sbNet.toFixed(1)} 亿港元（近5日 ${sb5d >= 0 ? '+' : ''}${sb5d.toFixed(1)} 亿），底部存在温和买盘托手。`;
+      } else if (sbNet > -30) {
+        sbLabel = '南向小幅净卖'; sbBadge = 'badge-amber'; sbLevel = 'amber';
+        sbPlain = `南向全天净卖出 ${sbNet.toFixed(1)} 亿港元（近5日 ${sb5d >= 0 ? '+' : ''}${sb5d.toFixed(1)} 亿），内资短线偏观望，宜耐心等低吸位。`;
+      } else {
+        sbLabel = '南向大额流出'; sbBadge = 'badge-red'; sbLevel = 'red';
+        sbPlain = `南向全天大幅净卖出 ${sbNet.toFixed(1)} 亿港元（近5日 ${sb5d >= 0 ? '+' : ''}${sb5d.toFixed(1)} 亿），港股核心买盘暂歇，切忌追高。`;
+      }
+      const sbScore = Math.round(linScore(sbNet, -70, 90, false) * 0.65 + linScore(sb5d, -160, 220, false) * 0.35);
+
+      // Factor 3: Existing Foreign Capital Futures High-Water Squeeze & Short Covering
+      const hsiSpot = Number(m.hsiSpot) || 22657.87;
+      const hsiFuture = Number(m.hsiFuture) || +(hsiSpot + (Number(m.hsiBasis) || 0)).toFixed(2);
+      const basis = Number(m.hsiBasis) || 0;
+      const basisPct = hsiSpot > 0 ? +((basis / hsiSpot) * 100).toFixed(2) : 0;
+      const mktShort = Number(m.hkShortRatio) || 17.22;
+      const tcShort = Number(m.tencentShortRatio) || 14.29;
+      const shortDate = m.hkShortDate || getSnapTradeDate();
+
+      let sqKey, sqLabel, sqBadge, sqLevel, sqPlain, sqAction, sqScore;
+      if (basis >= 20 && !hasNewUsd) {
+        sqKey = 'squeeze_existing';
+        sqLabel = '存量期指高水逼空'; sqBadge = 'badge-amber'; sqLevel = 'amber';
+        sqPlain = `恒指期指比现货贵 +${basis.toFixed(0)} 点（高水），但港元未走强（无新美元入港）→ 这是存量空头被迫平仓触发的「逼空反弹」，爆发快但持续性不如真外资流入。`;
+        sqAction = '反弹阳线切忌追高，等逼空燃料消耗完毕回踩支撑再低吸';
+        sqScore = 44;
+      } else if (basis >= 15 && hasNewUsd) {
+        sqKey = 'fresh_bull';
+        sqLabel = '真外资增量高水'; sqBadge = 'badge-green'; sqLevel = 'green';
+        sqPlain = `港元走强（增量美元入港）叠加恒指期指高水 +${basis.toFixed(0)} 点，属于真金白银多头抢筹，上涨趋势延续性显著更强。`;
+        sqAction = '右侧趋势健康，底仓安心持有，回调即为加仓良机';
+        sqScore = 84;
+      } else if (mktShort >= 18.0 && basis < 20) {
+        sqKey = 'crowded_short';
+        sqLabel = '空头拥挤·酝酿逼空'; sqBadge = 'badge-blue'; sqLevel = 'green';
+        sqPlain = `港股大市沽空率升至 ${mktShort.toFixed(1)}%（高于 18% 拥挤线），空头仓位像压紧的弹簧，一旦配合南向抄底极易随时触发空头平仓反弹。`;
+        sqAction = '左侧赔率占优，可沿斐波那契支撑分批埋伏等逼空催化';
+        sqScore = 68;
+      } else if (basis <= -30) {
+        sqKey = 'hedge_discount';
+        sqLabel = '期指深贴水压盘'; sqBadge = 'badge-red'; sqLevel = 'red';
+        sqPlain = `恒指期指较现货深度贴水 ${basis.toFixed(0)} 点（大市沽空 ${mktShort.toFixed(1)}%），外资正在期货端主动对冲抛压，短线易压制权重表现。`;
+        sqAction = '防范对冲盘拖累，拉大挂单档位间距，不急于重仓';
+        sqScore = 28;
+      } else {
+        sqKey = 'balanced';
+        sqLabel = '外资博弈常态'; sqBadge = 'badge-blue'; sqLevel = 'amber';
+        sqPlain = `期指基差 ${basis >= 0 ? '+' : ''}${basis.toFixed(0)} 点、大市沽空率 ${mktShort.toFixed(1)}%（腾讯 ${tcShort.toFixed(1)}%），均在正常区间，无极端逼空或对冲踩踏。`;
+        sqAction = '回归个股技术位与基本面纪律执行挂单';
+        sqScore = 58;
+      }
+
+      // Factor 4: HK Monthly Unlock Schedule (Auto-locate current month + next-month peak alert)
+      const curYm = getSnapTradeDate().slice(0, 7);
+      let curIdx = HK_UNLOCK_48M.findIndex(x => x.ym === curYm);
+      if (curIdx < 0) curIdx = HK_UNLOCK_48M.findIndex(x => x.ym === '2026-12');
+      if (curIdx < 0) curIdx = HK_UNLOCK_48M.length - 1;
+      const curUnlock = HK_UNLOCK_48M[curIdx];
+      const nextUnlock = HK_UNLOCK_48M[curIdx + 1] || null;
+      const next2Unlock = HK_UNLOCK_48M[curIdx + 2] || null;
+      const curAmt = curUnlock.amt;
+      const nextAmt = nextUnlock ? nextUnlock.amt : 0;
+      const effPressureAmt = Math.max(curAmt, nextAmt * 0.65);
+
+      let ulLabel, ulBadge, ulLevel, ulPlain;
+      if (nextAmt >= 2500 || curAmt >= 2500) {
+        ulLabel = nextAmt >= 2500 ? `下月${nextUnlock.ym.slice(5)}月天量洪峰` : '本月天量解禁洪峰';
+        ulBadge = 'badge-red'; ulLevel = 'red';
+        ulPlain = `本月 (${curUnlock.ym}) 解禁 ${curAmt.toLocaleString()} 亿港元` +
+          (nextUnlock ? `，下月 (${nextUnlock.ym}) 将迎四年最高天量洪峰 ${nextAmt.toLocaleString()} 亿港元` : '') +
+          (next2Unlock ? `；预计至 ${next2Unlock.ym} 骤降至 ${next2Unlock.amt.toLocaleString()} 亿迎来喘息窗口。` : '。');
+      } else if (curAmt >= 1000 || nextAmt >= 1500) {
+        ulLabel = '中高解禁抽血期'; ulBadge = 'badge-amber'; ulLevel = 'amber';
+        ulPlain = `本月 (${curUnlock.ym}) 解禁 ${curAmt.toLocaleString()} 亿港元，较前两年均值显著抬升，市场流动性承压。`;
+      } else {
+        ulLabel = '解禁轻量呼吸窗'; ulBadge = 'badge-green'; ulLevel = 'green';
+        ulPlain = `本月 (${curUnlock.ym}) 解禁仅 ${curAmt.toLocaleString()} 亿港元，筹码供给压力极轻，利于资金集中回流核心蓝筹。`;
+      }
+      const ulScore = linScore(effPressureAmt, 300, 3500, true);
+
+      // Composite HK 4-Factor Health Score (0-100)
+      const composite = Math.round(fxScore * 0.30 + sbScore * 0.30 + sqScore * 0.20 + ulScore * 0.20);
+      let overallLevel, overallBadge, overallLabel, overallPlain;
+      if (composite >= 66) {
+        overallLevel = 'green'; overallBadge = 'badge-green'; overallLabel = '资金共振友好';
+        overallPlain = '港元外资、南向承接与解禁节奏整体配合，港股核心资产具备顺畅上涨或强势承接条件。';
+      } else if (composite >= 42) {
+        overallLevel = 'amber'; overallBadge = 'badge-amber'; overallLabel = '存量博弈 · 严守低吸';
+        overallPlain = `无显著增量美元入港（港元 ${usdhkd.toFixed(4)}）且${nextAmt >= 2500 ? `临近 ${nextUnlock.ym} ${nextAmt.toLocaleString()} 亿解禁洪峰` : '筹码存分歧'}；${sqKey === 'squeeze_existing' ? '期指高水属存量逼空，切忌追高，坚持左侧回踩分批买。' : '宜围绕核心支撑位耐心分批建仓。'}`;
+      } else {
+        overallLevel = 'red'; overallBadge = 'badge-red'; overallLabel = '抽血逆风 · 放慢节奏';
+        overallPlain = `港元逼近弱方（${usdhkd.toFixed(4)}）+ 南向偏弱（${sbNet >= 0 ? '+' : ''}${sbNet.toFixed(1)}亿）+ 解禁洪峰抽血多重承压，严禁追高，拉大左侧挂单间距、把重仓留给极端低吸区。`;
+      }
+
+      return {
+        composite,
+        overall: { level: overallLevel, badge: overallBadge, label: overallLabel, plain: overallPlain },
+        fx: { val: usdhkd, prev: Number(m.usdhkdPrev) || usdhkd, chgPips, bandPct, pipsToWeak, pipsToStrong, hasNewUsd, score: fxScore, label: fxLabel, badge: fxBadge, level: fxLevel, plain: fxPlain },
+        sb: { net: sbNet, sum5d: sb5d, sum10d: sb10d, date: sbDate, score: sbScore, label: sbLabel, badge: sbBadge, level: sbLevel, plain: sbPlain, series: HK_SOUTHBOUND_SERIES },
+        squeeze: { spot: hsiSpot, spotChg: Number(m.hsiSpotChgPct) || 0, future: hsiFuture, basis, basisPct, oi: Number(m.hsiFutOi) || 0, mktShort, tcShort, tcShortAmtYi: Number(m.tencentShortAmtYi) || 0, date: shortDate, key: sqKey, score: sqScore, label: sqLabel, badge: sqBadge, level: sqLevel, plain: sqPlain, action: sqAction },
+        unlock: { cur: curUnlock, next: nextUnlock, next2: next2Unlock, score: ulScore, label: ulLabel, badge: ulBadge, level: ulLevel, plain: ulPlain, all48: HK_UNLOCK_48M }
+      };
+    }
+
+    // I. Tencent (00700.HK) Integrated Verdict Fusing Technical Fibonacci + HK 4-Factor Capital Flow
+    function computeTencentHkVerdict(s, fib, hkMod) {
+      const isDip = fib.cat === 'dip';
+      const isBuy = fib.cat === 'buy';
+      const headwindUnlock = hkMod.unlock.level === 'red';
+      const isSqueezeTrap = hkMod.squeeze.key === 'squeeze_existing';
+      const noFreshUsd = !hkMod.fx.hasNewUsd;
+      const sbWeak = hkMod.sb.net < 0;
+
+      let title, badge, tone, advice, pacing;
+      if (isDip) {
+        if (headwindUnlock || (noFreshUsd && sbWeak)) {
+          title = '技术深度低吸 × 资金逆风 → 严守分批、留重仓防解禁冲击';
+          badge = 'badge-green'; tone = 'green';
+          advice = `腾讯已进入 78.6% 左侧低吸高赔率带（PE ${s.pe.toFixed(2)}x），但港股四维资金仅 ${hkMod.composite} 分：港元 ${hkMod.fx.val.toFixed(4)}（无增量美元）${hkMod.unlock.next && hkMod.unlock.next.amt >= 2500 ? `、下月 ${hkMod.unlock.next.ym} 迎 ${hkMod.unlock.next.amt.toLocaleString()} 亿全市场解禁洪峰` : ''}，${isSqueezeTrap ? '叠加期指高水属存量逼空易冲高回落' : '叠加南向短线分歧'}。`;
+          pacing = `建议把原 20%/30%/50% 节奏拉长：首档 20% 可在当前低吸带试探建仓；次档 30% 等回踩 338–342 HKD 或南向转正；压轴 50% 留给 ${hkMod.unlock.next ? hkMod.unlock.next.ym + ' 解禁洪峰冲击' : '二次回踩'} 333–335 HKD 防线（或 2 月解禁骤降窗口）。`;
+        } else {
+          title = '技术低吸 × 资金共振 → 高胜率左侧击球窗口';
+          badge = 'badge-green'; tone = 'green';
+          advice = `腾讯处于 78.6% 深度低吸带，且港股资金面健康分达 ${hkMod.composite} 分（${hkMod.fx.label} + ${hkMod.sb.label}），基本面、技术位与港股资金面罕见三向共振！`;
+          pacing = '可果断按 20%/30%/50% 计划执行左侧分批建仓，以 333.00 HKD 作为趋势风控底线。';
+        }
+      } else if (isBuy) {
+        if (isSqueezeTrap || headwindUnlock) {
+          title = '存量高水逼空 + 解禁抽血前夕 → 严禁追高，等回踩再吸';
+          badge = 'badge-amber'; tone = 'amber';
+          advice = `腾讯当前报 HK$${s.close.toFixed(2)} 已反弹脱离 78.6% 深度低吸带。港股当前港元 ${hkMod.fx.val.toFixed(4)}（无增量外资）+ 期指高水 ${hkMod.squeeze.basis >= 0 ? '+' : ''}${hkMod.squeeze.basis.toFixed(0)} 点，典型「存量空头平仓逼空」特征；叠加${hkMod.unlock.next ? `下月 ${hkMod.unlock.next.ym} ${hkMod.unlock.next.amt.toLocaleString()} 亿解禁洪峰` : '解禁抽血'}，追高极易吃回撤！`;
+          pacing = '手里已有底仓可顺势拿稳，新资金切勿追高水阳线！耐心把限价单挂在 78.6% (353.4 HKD) 以下及 338–342 HKD 回踩带，静待逼空退潮或 1 月解禁洪峰给筹码。';
+        } else {
+          title = '技术修复 × 资金配合 → 持有观察，回踩挂单';
+          badge = 'badge-blue'; tone = 'gold';
+          advice = `腾讯处于 61.8%–78.6% 修复区间，港股资金面 ${hkMod.composite} 分（${hkMod.fx.label} / ${hkMod.sb.label}），整体承接平稳。`;
+          pacing = '已有仓位继续持有，新增仓位遵循不追高原则，围绕 78.6% 及 MA 支撑分批挂单。';
+        }
+      } else {
+        title = '远离低吸带 → 观望控仓，防范存量波动';
+        badge = 'badge-amber'; tone = 'amber';
+        advice = `腾讯现价偏离左侧安全带，港股资金面 ${hkMod.composite} 分（${hkMod.overall.label}），追高盈亏比不足。`;
+        pacing = '以持有底仓与逢高防守为主，等待回落至 61.8% / 78.6% 区间再重启买单。';
+      }
+
+      return {
+        title, badge, tone, advice, pacing,
+        chips: [
+          { k: '① 港元外资', v: `${hkMod.fx.val.toFixed(4)} · ${hkMod.fx.label}`, badge: hkMod.fx.badge },
+          { k: '② 南向资金', v: `${hkMod.sb.net >= 0 ? '+' : ''}${hkMod.sb.net.toFixed(1)}亿 (${hkMod.sb.date.slice(5)})`, badge: hkMod.sb.badge },
+          { k: '③ 期指/沽空', v: `${hkMod.squeeze.basis >= 0 ? '+' : ''}${hkMod.squeeze.basis.toFixed(0)}点 · 腾讯沽空 ${hkMod.squeeze.tcShort.toFixed(1)}%`, badge: hkMod.squeeze.badge },
+          { k: '④ 解禁周期', v: `本月${Math.round(hkMod.unlock.cur.amt)}亿${hkMod.unlock.next ? ` → 下月${Math.round(hkMod.unlock.next.amt)}亿` : ''}`, badge: hkMod.unlock.badge }
+        ]
+      };
+    }
     /* ==========================================================================
        PART 3: SHARED UI HELPERS + MODULES 1 (OVERVIEW), 2 (US MACRO), 3 (CN BOND & A-SHARE)
        ========================================================================== */
@@ -2843,8 +3103,9 @@
     };
 
     /* ----------------------- TOP MACRO RIBBON & SIDEBAR ----------------------- */
-    function renderMacroRibbon(usMod, cnBond, ashareMod, goldMod) {
+    function renderMacroRibbon(usMod, cnBond, ashareMod, goldMod, hkMod) {
       const m = APP.macro;
+      const hk = hkMod || computeHkMarketModel();
       const ribbon = document.getElementById('macroRibbon');
       ribbon.classList.toggle('is-hidden', Boolean(APP.ribbonHidden));
       const ml = document.getElementById('menuRibbonLabel');
@@ -2876,7 +3137,7 @@
         </div>
         <div class="ribbon-sep"></div>
         <div class="macro-track">
-          <span class="track-tag cn">中国股债锚</span>
+          <span class="track-tag cn">中国与港股锚</span>
           <span class="anchor-item" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'bond'})" title="点击查看中国债市与信用利差">
             <span class="k">10Y中债</span><span class="v num is-green">${m.cgb10y.toFixed(3)}%</span>
           </span>
@@ -2885,6 +3146,12 @@
           </span>
           <span class="anchor-item" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'ashare'})" title="沪深300盈利收益率 − 10Y中债">
             <span class="k">沪深300 ERP</span><span class="v num ${ashareMod.erp >= 5.8 ? 'is-green' : ''}">${ashareMod.erp.toFixed(2)}%</span>
+          </span>
+          <span class="anchor-item" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'hkflow'})" title="港元联汇 7.75强方–7.85弱方：点击查看港股四维资金面">
+            <span class="k">港元</span><span class="v num ${hk.fx.val >= 7.83 ? 'is-red' : hk.fx.val >= 7.805 ? 'is-amber' : 'is-green'}">${hk.fx.val.toFixed(4)}</span>
+          </span>
+          <span class="anchor-item" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'hkflow'})" title="港股通南向资金全天净买入/净卖出：点击查看 10 日趋势">
+            <span class="k">南向</span><span class="v num ${hk.sb.net >= 0 ? 'is-green' : hk.sb.net <= -30 ? 'is-red' : 'is-amber'}">${hk.sb.net >= 0 ? '+' : ''}${hk.sb.net.toFixed(1)}亿</span>
           </span>
           <span class="anchor-item" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'ashare'})" title="离岸人民币汇率">
             <span class="k">USD/CNH</span><span class="v num">${m.usdcnh.toFixed(4)}</span>
@@ -2896,14 +3163,15 @@
       `;
     }
 
-    function renderSidebarNav(usMod, cnBond, ashareMod, goldMod, cryptoMod) {
+    function renderSidebarNav(usMod, cnBond, ashareMod, goldMod, cryptoMod, hkMod) {
+      const hk = hkMod || computeHkMarketModel();
       const dipTechCount = APP.techStocks.filter(s => calcTechFib(s).cat === 'dip').length;
       const items = [
         { id: 'overview', idx: '01', title: '全局总览与信号雷达', sub: 'CIO跨资产定调 · 机会与红警榜', dot: 'green' },
         { id: 'usmacro', idx: '02', title: '全球宏观与美股流动性', sub: `1月加息${usMod.janHike}% · DLI ${APP.macro.dli}/100`, dot: usMod.light },
-        { id: 'cnmarket', idx: '03', title: '中国股债与市场温度', sub: `10Y ${APP.macro.cgb10y.toFixed(2)}% · A股情绪 ${ashareMod.composite}`, dot: cnBond.overall.level },
+        { id: 'cnmarket', idx: '03', title: '中国股债与港股资金', sub: `10Y ${APP.macro.cgb10y.toFixed(2)}% · A股${ashareMod.composite} · 港股${hk.composite}`, dot: hk.overall.level === 'red' ? 'amber' : cnBond.overall.level },
         { id: 'dividend', idx: '04', title: 'A+H 红利收息底仓', sub: '36股税务筛选 · 513530月月分红', dot: 'green' },
-        { id: 'techfib', idx: '05', title: '核心科技斐波那契', sub: `美股6龙头+腾讯 · ${dipTechCount}只入低吸带`, dot: dipTechCount > 0 ? 'green' : 'amber' },
+        { id: 'techfib', idx: '05', title: '核心科技斐波那契', sub: `美股6龙头+腾讯(联动港股) · ${dipTechCount}只低吸`, dot: dipTechCount > 0 ? 'green' : 'amber' },
         { id: 'goldcrypto', idx: '06', title: '黄金与数字货币拐点', sub: `黄金${goldMod.level}(${goldMod.total}分) · 加密${cryptoMod.total}`, dot: goldMod.light }
       ];
       const nav = document.getElementById('mainNavList');
@@ -3039,9 +3307,10 @@
     /* ==========================================================================
        MODULE 1: CIO CROSS-ASSET EXECUTIVE OVERVIEW COCKPIT (全局总览与信号雷达)
        ========================================================================== */
-    function renderOverviewView(usMod, cnBond, ashareMod, goldMod, cryptoMod) {
+    function renderOverviewView(usMod, cnBond, ashareMod, goldMod, cryptoMod, hkMod) {
       const el = document.getElementById('view-overview');
       const m = APP.macro;
+      const hk = hkMod || computeHkMarketModel();
       const b30 = getDivBond30Y();
       const aDivY = calcDivWeightedYield(AH_STOCKS_36.filter(s => s.market === 'A'));
       const hkDivY = calcDivWeightedYield(AH_STOCKS_36.filter(s => s.market === 'HK'));
@@ -3051,6 +3320,8 @@
       const techDipList = techEvaluated.filter(x => x.fib.cat === 'dip');
       const techWatchList = techEvaluated.filter(x => x.fib.cat === 'watch');
       const tcStock = APP.techStocks.find(x => x.symbol === '00700.HK');
+      const tcFib = calcTechFib(tcStock);
+      const tcHk = computeTencentHkVerdict(tcStock, tcFib, hk);
       const googlStock = APP.techStocks.find(x => x.symbol === 'GOOGL');
       const nvdaStock = APP.techStocks.find(x => x.symbol === 'NVDA');
       const intcStock = APP.techStocks.find(x => x.symbol === 'INTC');
@@ -3064,9 +3335,9 @@
       // Dynamic Left-Side Opportunities & Right-Side Risk Alerts
       const opportunities = [
         {
-          tag: '港股科技·深度低吸', badge: 'badge-green',
-          title: `腾讯控股 (00700.HK) 报 HK$${tcStock.close.toFixed(2)}`,
-          desc: `处于近月 78.6% (HK$353.42) 区间，PE-TTM ${tcStock.pe.toFixed(2)}x 居 10 年低位，距 333 防线缓冲 ${tcBufPct}%`,
+          tag: '腾讯 · 技术×港股四维', badge: tcHk.badge,
+          title: `腾讯控股 (00700.HK) 报 HK$${tcStock.close.toFixed(2)} · 港股资金 ${hk.composite} 分`,
+          desc: `${tcHk.title}｜PE ${tcStock.pe.toFixed(2)}x (距333防线+${tcBufPct}%)；港元 ${hk.fx.val.toFixed(4)} · 南向 ${hk.sb.net >= 0 ? '+' : ''}${hk.sb.net.toFixed(1)}亿 · ${hk.squeeze.label}`,
           action: () => jumpToDomain('techfib', { techSymbol: '00700.HK' })
         },
         {
@@ -3109,6 +3380,12 @@
           action: () => jumpToDomain('usmacro', { subKey: 'usmacro', subVal: 'polymarket' })
         },
         {
+          tag: '港股资金与解禁约束', badge: hk.overall.badge,
+          title: `港股四维 ${hk.composite}/100 (${hk.overall.label}) · 港元 ${hk.fx.val.toFixed(4)}`,
+          desc: `南向 ${hk.sb.net >= 0 ? '+' : ''}${hk.sb.net.toFixed(1)}亿 · 期指基差 ${hk.squeeze.basis >= 0 ? '+' : ''}${hk.squeeze.basis.toFixed(0)}点 (${hk.squeeze.label}) · ${hk.unlock.cur.ym} 解禁 ${Math.round(hk.unlock.cur.amt).toLocaleString()}亿${hk.unlock.next ? ` / ${hk.unlock.next.ym} 洪峰 ${Math.round(hk.unlock.next.amt).toLocaleString()}亿` : ''}`,
+          action: () => jumpToDomain('cnmarket', { subKey: 'cnmarket', subVal: 'hkflow' })
+        },
+        {
           tag: '美元流动性·红警', badge: m.dli > 67 ? 'badge-red' : 'badge-amber',
           title: `美元流动性指数 DLI ${m.dli}/100（准备金缓冲 11.38%）`,
           desc: `${m.dli > 67 ? '高于 67 紧缩红线' : '处于中性观察带'}，叠加隔夜回购边际偏紧，限制美股与加密资产追高赔率`,
@@ -3127,12 +3404,6 @@
           action: () => jumpToDomain('goldcrypto', { subKey: 'goldcrypto', subVal: 'crypto' })
         },
         {
-          tag: 'A股杠杆未出清', badge: 'badge-amber',
-          title: `两市融资余额 ${APP.ashare.metrics.marginBalTrillion.toFixed(2)} 万亿 · 成交 ${APP.ashare.metrics.turnoverTrillion.toFixed(2)} 万亿`,
-          desc: `虽有高 ERP (${ashareMod.erp.toFixed(2)}%) 托底，但两融高位横盘且未现 <0.8 万亿地量，宜分批定投切忌满仓梭哈`,
-          action: () => jumpToDomain('cnmarket', { subKey: 'cnmarket', subVal: 'ashare' })
-        },
-        {
           tag: '科技个股破位警示', badge: 'badge-red',
           title: `英特尔 INTC ($${intcStock.close.toFixed(2)}) 失守 78.6% 且 PE 为负`,
           desc: `距 52 周高点深度回撤且远低于 MA200 ($${intcStock.ma200.toFixed(2)})，严防下跌中继，禁止盲目重仓接飞刀`,
@@ -3147,7 +3418,7 @@
               <span>CIO 跨资产全局总览与信号雷达</span>
               <span class="badge badge-blue num">数据基准：${snapDateStr}</span>
             </h2>
-            <p class="domain-desc">以中美无风险利率与流动性为总锚，一屏统览六大资产业务域红黄绿灯状态、左侧击球机会与宏观风险顶盖。</p>
+            <p class="domain-desc">以中美无风险利率与港股资金筹码为总锚，一屏统览六大资产业务域红黄绿灯状态、左侧击球机会与宏观风险顶盖。</p>
           </div>
           <div class="pill-bar">
             <span class="badge badge-green">绿灯：低吸/安全垫厚</span>
@@ -3161,7 +3432,7 @@
           <strong>跨市场核心配置总定调（${snapDateStr}）：</strong>
           当前全球处于<strong>“美元端高实际利率封顶 vs 人民币端低利率抬升红利与股权安全垫”</strong>的鲜明双轨格局。
           <strong>海外端</strong>：Polymarket 1月加息 25bp 概率 <strong>${usMod.janHike}%</strong>、联储鹰鸽 <strong>${m.fedHawk >= 0 ? '+' : ''}${m.fedHawk.toFixed(2)}</strong> 与 DLI ${termHelp('DLI')} <strong>${m.dli}/100</strong> 约束并存，核心科技股（NVDA/MSFT/AMZN/GOOGL）与黄金/BTC 统一执行<strong>“左侧斐波那契回踩挂单、右侧等 1Y1Y 倒挂或 ETF 连续流入确认”</strong>；
-          <strong>国内与港股端</strong>：10Y/30Y 国债处于 <strong>${m.cgb10y.toFixed(3)}% / ${m.cgb30y.toFixed(3)}%</strong> 低位，A+H 高股息核心池、513530 红利低波 ETF、中短端高等级二永/城投债、以及深度低吸区的腾讯（00700.HK）与 A 股宽基 ERP ${termHelp('ERP')}（<strong>${ashareMod.erp.toFixed(2)}%</strong>）具备较高配置赔率。
+          <strong>国内与港股端</strong>：10Y/30Y 国债处 <strong>${m.cgb10y.toFixed(3)}% / ${m.cgb30y.toFixed(3)}%</strong> 低位，A+H 红利与中短端信用债底仓占优；<strong>港股资金面四维评分 ${hk.composite}/100（${hk.overall.label}）</strong>——港元 <strong>${hk.fx.val.toFixed(4)}</strong>（${hk.fx.label}）、南向 <strong>${hk.sb.net >= 0 ? '+' : ''}${hk.sb.net.toFixed(1)}亿</strong>、恒指期指 <strong>${hk.squeeze.basis >= 0 ? '+' : ''}${hk.squeeze.basis.toFixed(0)}点</strong>（${hk.squeeze.label}）${hk.unlock.next && hk.unlock.next.amt >= 2500 ? `且下月 ${hk.unlock.next.ym} 迎 ${Math.round(hk.unlock.next.amt).toLocaleString()} 亿解禁洪峰` : ''}，腾讯（00700.HK）严守<strong>“不追高水逼空、拉大左侧分批间距”</strong>纪律。
         </div>
 
         <!-- 6 Business Domain Traffic-Light Cards -->
@@ -3221,9 +3492,9 @@
                 <span class="badge ${techDipList.length > 0 ? 'badge-green' : 'badge-amber'}">${techDipList.length}只深低吸 · ${techWatchList.length}只观望</span>
               </div>
               <div class="kpi-val num" style="font-size:19px;">${techHeadline}</div>
-              <div class="kpi-foot">整合 NVDA、腾讯、MSFT、AMZN、GOOGL、TSM、INTC 统一回撤雷达与分批挂单器</div>
+              <div class="kpi-foot">整合 NVDA、腾讯(融合港股四维${hk.composite}分)、MSFT、AMZN、GOOGL、TSM、INTC 统一低吸雷达</div>
             </div>
-            <div style="font-size:12px;color:var(--brand-blue);font-weight:600;">进入 7 标的横向雷达与多指标共振工作台 →</div>
+            <div style="font-size:12px;color:var(--brand-blue);font-weight:600;">进入 7 标的横向雷达与腾讯港股共振决策 →</div>
           </div>
 
           <div class="cockpit-card" onclick="jumpToDomain('goldcrypto')">
@@ -3236,6 +3507,24 @@
               <div class="kpi-foot">黄金极低杠杆+ETF流入构筑左侧底(${goldMod.alloc})；加密拐点总分 ${cryptoMod.total} (${cryptoMod.title})</div>
             </div>
             <div style="font-size:12px;color:var(--brand-blue);font-weight:600;">进入黄金 v3.0 六维分析与 BTC/ETH 拐点沙盘 →</div>
+          </div>
+        </div>
+
+        <!-- Compact HK 4-Factor Capital Strip (Direct Entry to 3C & Tencent Fusion) -->
+        <div class="card mt-14" style="padding:12px 16px;border-left:4px solid ${hk.overall.level==='green'?'var(--green-main)':hk.overall.level==='red'?'var(--red-main)':'var(--gold-main)'};">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:13.5px;">🇭🇰 ③C 港股资金面与筹码结构速览</strong>
+              <span class="badge ${hk.overall.badge} num">健康分 ${hk.composite}/100 · ${hk.overall.label}</span>
+              <span class="badge ${hk.fx.badge} num">港元 ${hk.fx.val.toFixed(4)} (${hk.fx.label})</span>
+              <span class="badge ${hk.sb.badge} num">南向 ${hk.sb.net >= 0 ? '+' : ''}${hk.sb.net.toFixed(1)}亿</span>
+              <span class="badge ${hk.squeeze.badge} num">期指 ${hk.squeeze.basis >= 0 ? '+' : ''}${hk.squeeze.basis.toFixed(0)}点 · 腾讯沽空 ${hk.squeeze.tcShort.toFixed(1)}%</span>
+              <span class="badge ${hk.unlock.badge} num">解禁 本月${Math.round(hk.unlock.cur.amt).toLocaleString()}亿${hk.unlock.next ? ` → ${hk.unlock.next.ym.slice(5)}月${Math.round(hk.unlock.next.amt).toLocaleString()}亿` : ''}</span>
+            </div>
+            <div class="pill-bar">
+              <button type="button" class="btn btn-sm" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'hkflow'})">查看 3C 港股四维详情 →</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="jumpToDomain('techfib',{techSymbol:'00700.HK'})">直达腾讯融合决策 →</button>
+            </div>
           </div>
         </div>
 
@@ -4131,13 +4420,119 @@
       return { gaugeSvg, trendSvg, trendData: data };
     }
 
-    function renderCnMarketView(cnBond, ashareMod) {
+    function buildHkMarketSvgs(hkMod) {
+      const c = themeCols();
+
+      // 1. USD/HKD Convertibility Band Ruler SVG (7.7500 Strong <-> 7.8000 Mid <-> 7.8500 Weak)
+      const W1 = 440, H1 = 78;
+      const rx0 = 28, rx1 = W1 - 28, rw = rx1 - rx0;
+      const px = rx0 + (hkMod.fx.bandPct / 100) * rw;
+      const fxPinCol = hkMod.fx.level === 'green' ? c.green : hkMod.fx.level === 'red' ? c.red : c.amber;
+      const fxRulerSvg = `
+        <svg viewBox="0 0 ${W1} ${H1}" role="img" aria-label="港元联系汇率水位标尺">
+          <defs>
+            <linearGradient id="hkdGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="${c.green}" stop-opacity="0.85"/>
+              <stop offset="50%" stop-color="${c.blue}" stop-opacity="0.55"/>
+              <stop offset="80%" stop-color="${c.amber}" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="${c.red}" stop-opacity="0.9"/>
+            </linearGradient>
+          </defs>
+          <text x="${rx0}" y="16" font-size="10.5" font-weight="700" fill="${c.green}">7.75 强方保证(热钱入港)</text>
+          <text x="${(rx0+rx1)/2}" y="16" text-anchor="middle" font-size="10.5" fill="${c.muted}">7.80 中轴</text>
+          <text x="${rx1}" y="16" text-anchor="end" font-size="10.5" font-weight="700" fill="${c.red}">7.85 弱方红线(抽水)</text>
+          <rect x="${rx0}" y="26" width="${rw}" height="12" rx="6" fill="url(#hkdGrad)"/>
+          <line x1="${(rx0+rx1)/2}" y1="22" x2="${(rx0+rx1)/2}" y2="42" stroke="${c.ink}" stroke-width="1" stroke-dasharray="2,2" opacity="0.5"/>
+          <circle cx="${px.toFixed(1)}" cy="32" r="7.5" fill="${fxPinCol}" stroke="#FFF" stroke-width="2.2"/>
+          <text x="${clamp(px, rx0 + 44, rx1 - 44).toFixed(1)}" y="62" text-anchor="middle" font-size="12.5" font-weight="800" fill="${fxPinCol}" class="num">${hkMod.fx.val.toFixed(4)} (${hkMod.fx.chgPips >= 0 ? '+' : ''}${hkMod.fx.chgPips} pips)</text>
+        </svg>
+      `;
+
+      // 2. Southbound 10-Day Bidirectional Bar Chart SVG (亿港元)
+      const W2 = 460, H2 = 170, pL2 = 38, pR2 = 14, pT2 = 22, pB2 = 26;
+      const sbData = hkMod.sb.series || [];
+      const maxAbs = Math.max(40, ...sbData.map(x => Math.abs(x.v))) * 1.18;
+      const zeroY = pT2 + (H2 - pT2 - pB2) / 2;
+      const halfH = (H2 - pT2 - pB2) / 2;
+      const stepW = sbData.length ? (W2 - pL2 - pR2) / sbData.length : 40;
+      const barW = Math.max(12, Math.min(26, stepW * 0.6));
+      let sbBarSvg = `<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="南向资金近10日净买入柱状图">`;
+      sbBarSvg += `<line x1="${pL2}" y1="${zeroY.toFixed(1)}" x2="${W2-pR2}" y2="${zeroY.toFixed(1)}" stroke="${c.muted}" stroke-width="1.2"/>`;
+      sbBarSvg += `<text x="${pL2-6}" y="${(zeroY+3).toFixed(1)}" text-anchor="end" font-size="10" fill="${c.muted}">0</text>`;
+      sbBarSvg += `<text x="${pL2-6}" y="${pT2+4}" text-anchor="end" font-size="9.5" fill="${c.green}">+${Math.round(maxAbs)}</text>`;
+      sbBarSvg += `<text x="${pL2-6}" y="${H2-pB2}" text-anchor="end" font-size="9.5" fill="${c.red}">-${Math.round(maxAbs)}</text>`;
+      sbData.forEach((pt, i) => {
+        const cx = pL2 + stepW * i + stepW / 2;
+        const bh = Math.max(2, (Math.abs(pt.v) / maxAbs) * halfH);
+        const by = pt.v >= 0 ? zeroY - bh : zeroY;
+        const col = pt.v >= 0 ? c.green : c.red;
+        const isLast = i === sbData.length - 1;
+        const lblY = pt.v >= 0 ? by - 4 : by + bh + 10;
+        sbBarSvg += `<rect class="hk-sb-bar" data-idx="${i}" x="${(cx - barW/2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}" opacity="${isLast ? 1 : 0.82}" stroke="${isLast ? c.ink : 'none'}" stroke-width="${isLast ? 1.2 : 0}" style="cursor:pointer;"/>`;
+        sbBarSvg += `<text x="${cx.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="${isLast ? 800 : 600}" fill="${col}">${pt.v >= 0 ? '+' : ''}${Math.round(pt.v)}</text>`;
+        sbBarSvg += `<text x="${cx.toFixed(1)}" y="${H2-8}" text-anchor="middle" font-size="9.5" fill="${isLast ? c.ink : c.muted}" font-weight="${isLast ? 700 : 400}">${pt.d}</text>`;
+      });
+      sbBarSvg += `</svg>`;
+
+      // 3. Monthly HK Unlock Schedule Bar Chart SVG (recent12: 2026-07~2027-06 | all48: 4-year comparison)
+      const isRecent = APP.hkUnlockView !== 'all48';
+      const uList = isRecent ? hkMod.unlock.all48.slice(-12) : hkMod.unlock.all48;
+      const curYm = hkMod.unlock.cur.ym;
+      const nextYm = hkMod.unlock.next ? hkMod.unlock.next.ym : '';
+      const W3 = 680, H3 = 215, pL3 = 46, pR3 = 16, pT3 = 26, pB3 = 34;
+      const cw3 = W3 - pL3 - pR3, ch3 = H3 - pT3 - pB3;
+      const maxU = 5400;
+      const yU = v => pT3 + ch3 - (clamp(v, 0, maxU) / maxU) * ch3;
+      let unlockSvg = `<svg viewBox="0 0 ${W3} ${H3}" role="img" aria-label="港股每月解禁金额图">`;
+      [0, 1000, 2000, 3000, 4000, 5000].forEach(gv => {
+        const gy = yU(gv);
+        unlockSvg += `<line x1="${pL3}" y1="${gy.toFixed(1)}" x2="${W3-pR3}" y2="${gy.toFixed(1)}" stroke="${c.grid}" stroke-dasharray="${gv===0?'none':'3,3'}"/>`;
+        unlockSvg += `<text x="${pL3-6}" y="${(gy+3).toFixed(1)}" text-anchor="end" font-size="10" fill="${c.muted}">${gv}</text>`;
+      });
+      if (isRecent) {
+        const avgY = yU(1698.43);
+        unlockSvg += `<line x1="${pL3}" y1="${avgY.toFixed(1)}" x2="${W3-pR3}" y2="${avgY.toFixed(1)}" stroke="${c.amber}" stroke-width="1.3" stroke-dasharray="5,3"/>`;
+        unlockSvg += `<text x="${W3-pR3-4}" y="${(avgY-5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="${c.amber}">2026/27周期月均 1,698 亿</text>`;
+      }
+      const stepU = cw3 / uList.length;
+      const bwU = isRecent ? Math.min(32, stepU * 0.62) : Math.max(7, stepU * 0.72);
+      uList.forEach((item, i) => {
+        const cx = pL3 + stepU * i + stepU / 2;
+        const topY = yU(item.amt);
+        const bh = Math.max(2, pT3 + ch3 - topY);
+        let col = c.blue;
+        if (item.ym === nextYm && item.amt >= 2500) col = c.red;
+        else if (item.ym === curYm) col = c.amber;
+        else if (item.amt >= 2500) col = '#EA580C';
+        else if (item.amt <= 500) col = c.green;
+        else col = isRecent ? '#F59E0B' : '#3B82F6';
+        const isHi = item.ym === curYm || item.ym === nextYm;
+        unlockSvg += `<rect class="hk-unlock-bar" data-ym="${item.ym}" data-amt="${item.amt}" x="${(cx - bwU/2).toFixed(1)}" y="${topY.toFixed(1)}" width="${bwU.toFixed(1)}" height="${bh.toFixed(1)}" rx="${isRecent ? 3 : 1.5}" fill="${col}" opacity="${isHi ? 1 : 0.85}" stroke="${isHi ? c.ink : 'none'}" stroke-width="${isHi ? 1.5 : 0}" style="cursor:pointer;"/>`;
+        if (isRecent) {
+          const valLbl = item.amt >= 1000 ? `${(item.amt/1000).toFixed(2)}k` : `${Math.round(item.amt)}`;
+          unlockSvg += `<text x="${cx.toFixed(1)}" y="${(topY - 5).toFixed(1)}" text-anchor="middle" font-size="${isHi ? 10.5 : 9.5}" font-weight="${isHi ? 800 : 600}" fill="${isHi ? col : c.sub}">${item.ym === nextYm ? '★' : ''}${valLbl}</text>`;
+          const mLbl = item.ym.slice(2).replace('-', '/');
+          unlockSvg += `<text x="${cx.toFixed(1)}" y="${H3-14}" text-anchor="middle" font-size="9.5" font-weight="${isHi ? 800 : 400}" fill="${isHi ? c.ink : c.muted}">${mLbl}</text>`;
+          if (item.ym === curYm) unlockSvg += `<text x="${cx.toFixed(1)}" y="${H3-3}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${c.amber}">本月</text>`;
+          else if (item.ym === nextYm) unlockSvg += `<text x="${cx.toFixed(1)}" y="${H3-3}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${c.red}">下月洪峰</text>`;
+        } else if (i % 6 === 0 || i === uList.length - 1) {
+          unlockSvg += `<text x="${cx.toFixed(1)}" y="${H3-12}" text-anchor="middle" font-size="9.5" fill="${c.muted}">${item.ym.slice(2)}</text>`;
+        }
+      });
+      unlockSvg += `</svg>`;
+
+      return { fxRulerSvg, sbBarSvg, unlockSvg };
+    }
+
+    function renderCnMarketView(cnBond, ashareMod, hkMod) {
+      hkMod = hkMod || computeHkMarketModel();
       const el = document.getElementById('view-cnmarket');
       const d = APP.macro;
       const sub = APP.subTabs.cnmarket;
       const asSub = APP.subTabs.ashareTab;
       const bondSvgs = buildCnBondSvgs(cnBond);
       const ashareSvgs = buildAShareGaugeAndTrendSvgs(ashareMod);
+      const hkSvgs = buildHkMarketSvgs(hkMod);
       const idx = APP.ashare.indices;
       const am = APP.ashare.metrics;
 
@@ -4165,14 +4560,15 @@
         <div class="domain-header">
           <div class="domain-title-wrap">
             <h2>
-              <span>中国债市利率利差与 A 股底部情绪联动工作台</span>
-              <span class="badge ${cnBond.overall.badge}">10Y国债 ${d.cgb10y.toFixed(3)}% · 沪深300 ERP ${ashareMod.erp.toFixed(2)}%</span>
+              <span>中国股债与港股资金面联动工作台</span>
+              <span class="badge ${cnBond.overall.badge}">10Y国债 ${d.cgb10y.toFixed(3)}% · 港股资金 ${hkMod.composite}分</span>
             </h2>
-            <p class="domain-desc">打通无风险利率总锚（10Y/30Y 中债）对城投/二永信用利差及 A 股股债性价比（ERP）、金字塔仓位的实时传导计算。</p>
+            <p class="domain-desc">打通中债利率锚、A 股底部情绪与港股四维资金筹码（港元联汇、南向资金、存量外资期指高水逼空、月度解禁周期），联动支撑腾讯及港股底仓判断。</p>
           </div>
           <div class="subtabs" style="margin-bottom:0;">
-            <button type="button" class="subtab-btn ${sub === 'bond' ? 'active' : ''}" data-cnsub="bond">3A. 中国债市利率与双轨信用利差</button>
-            <button type="button" class="subtab-btn ${sub === 'ashare' ? 'active' : ''}" data-cnsub="ashare">3B. A股投资情绪与阶段性底部监测</button>
+            <button type="button" class="subtab-btn ${sub === 'bond' ? 'active' : ''}" data-cnsub="bond">3A. 中国债市与信用利差</button>
+            <button type="button" class="subtab-btn ${sub === 'ashare' ? 'active' : ''}" data-cnsub="ashare">3B. A股情绪与底部温度</button>
+            <button type="button" class="subtab-btn ${sub === 'hkflow' ? 'active' : ''}" data-cnsub="hkflow">3C. 港股资金面与筹码结构</button>
           </div>
         </div>
 
@@ -4575,9 +4971,148 @@
             </div>
           </details>
         </div>
+
+        <!-- ==================== 3C: HONG KONG 4-FACTOR CAPITAL FLOW & UNLOCK PRESSURE ==================== -->
+        <div class="subpanel ${sub === 'hkflow' ? 'active' : ''}">
+          <!-- Executive One-Line Synthesis & Quick Sandbox Bar -->
+          <div class="card">
+            <div class="toolbar-row" style="margin-bottom:8px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="badge ${hkMod.overall.badge}">港股四维资金健康分：${hkMod.composite}/100 · ${hkMod.overall.label}</span>
+                <button type="button" class="btn btn-sm btn-primary" onclick="jumpToDomain('techfib',{techSymbol:'00700.HK'})">直达腾讯 (00700.HK) 融合决策 →</button>
+              </div>
+              <div class="pill-bar">
+                <button type="button" class="btn btn-sm ${!APP.simulation || APP.simulation.domain !== 'hkflow' ? 'active' : ''}" data-hkscen="live">当前实盘</button>
+                <button type="button" class="btn btn-sm ${APP.simulation && APP.simulation.key === 'usd_inflow' ? 'active' : ''}" data-hkscen="usd_inflow">推演·增量美元入港</button>
+                <button type="button" class="btn btn-sm ${APP.simulation && APP.simulation.key === 'squeeze_trap' ? 'active' : ''}" data-hkscen="squeeze_trap">推演·存量高水逼空</button>
+                <button type="button" class="btn btn-sm ${APP.simulation && APP.simulation.key === 'drain_shock' ? 'active' : ''}" data-hkscen="drain_shock">推演·弱方+南向流出</button>
+              </div>
+            </div>
+            <div class="callout ${hkMod.overall.level === 'green' ? 'green' : hkMod.overall.level === 'red' ? 'red' : 'amber'}" style="margin:0;">
+              <strong>港股资金面一句话结论：</strong>${hkMod.overall.plain}
+            </div>
+          </div>
+
+          <!-- 4 Core Factors Top KPI Strip -->
+          <div class="grid-4 mt-14">
+            <div class="kpi-box">
+              <div class="kpi-label"><span>① 港元汇率 ${termHelp('USDHKD')}</span><span class="badge ${hkMod.fx.badge}">${hkMod.fx.label}</span></div>
+              <div class="kpi-val num ${hkMod.fx.level === 'red' ? 'c-red' : hkMod.fx.level === 'green' ? 'c-green' : 'c-amber'}">${hkMod.fx.val.toFixed(4)}</div>
+              <div class="kpi-foot num">日变动 ${hkMod.fx.chgPips >= 0 ? '+' : ''}${hkMod.fx.chgPips} pips · 距 7.85 弱方 ${hkMod.fx.pipsToWeak} 点</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label"><span>② 南向全天净额 ${termHelp('HK_SOUTHBOUND')}</span><span class="badge ${hkMod.sb.badge}">${hkMod.sb.label}</span></div>
+              <div class="kpi-val num ${hkMod.sb.net >= 0 ? 'c-green' : 'c-red'}">${hkMod.sb.net >= 0 ? '+' : ''}${hkMod.sb.net.toFixed(2)} 亿</div>
+              <div class="kpi-foot num">${hkMod.sb.date.slice(5)} 全天 · 近5日 ${hkMod.sb.sum5d >= 0 ? '+' : ''}${hkMod.sb.sum5d.toFixed(1)} 亿</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label"><span>③ 期指与逼空 ${termHelp('HK_BASIS')}</span><span class="badge ${hkMod.squeeze.badge}">${hkMod.squeeze.label}</span></div>
+              <div class="kpi-val num ${hkMod.squeeze.basis >= 20 && !hkMod.fx.hasNewUsd ? 'c-amber' : hkMod.squeeze.basis > 0 ? 'c-green' : 'c-red'}">${hkMod.squeeze.basis >= 0 ? '+' : ''}${hkMod.squeeze.basis.toFixed(0)} 点</div>
+              <div class="kpi-foot num">${hkMod.squeeze.basis >= 0 ? '高水' : '贴水'} (${hkMod.squeeze.basisPct >= 0 ? '+' : ''}${hkMod.squeeze.basisPct}%) · 大市沽空 ${hkMod.squeeze.mktShort.toFixed(1)}%</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label"><span>④ 港股月度解禁 ${termHelp('HK_UNLOCK')}</span><span class="badge ${hkMod.unlock.badge}">${hkMod.unlock.label}</span></div>
+              <div class="kpi-val num ${hkMod.unlock.level === 'red' ? 'c-red' : hkMod.unlock.level === 'amber' ? 'c-amber' : 'c-green'}">${hkMod.unlock.cur.amt.toLocaleString()} 亿</div>
+              <div class="kpi-foot num">本月(${hkMod.unlock.cur.ym})${hkMod.unlock.next ? ` · 下月 ${hkMod.unlock.next.amt.toLocaleString()} 亿` : ''}</div>
+            </div>
+          </div>
+
+          <!-- Row 1: Factor 1 (USD/HKD Band) + Factor 2 (Southbound 10D Flow) -->
+          <div class="grid-2 mt-14">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">① 港元汇率与海外增量美元判断 ${termHelp('USDHKD')}</span>
+                <span class="badge ${hkMod.fx.badge}">${hkMod.fx.hasNewUsd ? '有增量外资倾向' : '无增量美元入港'}</span>
+              </div>
+              <div class="chart-stage">${hkSvgs.fxRulerSvg}</div>
+              <div class="callout ${hkMod.fx.level === 'green' ? 'green' : hkMod.fx.level === 'red' ? 'red' : 'amber'} mt-12" style="font-size:12.5px;">
+                <strong>系统研判：</strong>${hkMod.fx.plain}
+              </div>
+              <div style="font-size:12px;color:var(--ink-muted);margin-top:8px;line-height:1.6;">
+                <strong>判断逻辑：</strong>联系汇率制度下，海外资金大举买入港股必须先把美元换成港元，会推动 USD/HKD 下行靠近 <strong>7.75</strong>；若汇率微贬停留在 <strong>7.81–7.85</strong> 弱方半区，说明没有增量美元入港，盘面反弹多为存量资金腾挪或空头回补。
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">② 南向资金全天净买入 / 净卖出（近 10 交易日 · 亿港元）</span>
+                <span class="badge ${hkMod.sb.badge}">近10日 ${hkMod.sb.sum10d >= 0 ? '+' : ''}${hkMod.sb.sum10d.toFixed(1)} 亿</span>
+              </div>
+              <div class="chart-stage">${hkSvgs.sbBarSvg}</div>
+              <div class="callout ${hkMod.sb.level === 'green' ? 'green' : hkMod.sb.level === 'red' ? 'red' : 'amber'} mt-12" style="font-size:12.5px;">
+                <strong>系统研判：</strong>${hkMod.sb.plain}
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Factor 3 (Existing Foreign Futures High-Water Squeeze & Short Covering - Self-Explaining!) -->
+          <div class="card mt-14">
+            <div class="card-head">
+              <span class="card-title">③ 存量外资「期指高水逼空与空头平仓」全景诊断 ${termHelp('HK_BASIS')}</span>
+              <span class="badge ${hkMod.squeeze.badge}">${hkMod.squeeze.label}</span>
+            </div>
+            <div class="grid-3">
+              <div class="kpi-box" style="background:var(--bg-subtle);">
+                <div class="kpi-label"><span>恒指期指 vs 现货基差</span><span class="badge ${hkMod.squeeze.basis >= 0 ? 'badge-amber' : 'badge-red'}">${hkMod.squeeze.basis >= 0 ? '高水' : '贴水'}</span></div>
+                <div class="kpi-val num" style="font-size:19px;">${hkMod.squeeze.basis >= 0 ? '+' : ''}${hkMod.squeeze.basis.toFixed(1)} 点</div>
+                <div class="kpi-foot num">期指主连 ${hkMod.squeeze.future.toLocaleString('en-US', {maximumFractionDigits:1})} ｜ 恒指现货 ${hkMod.squeeze.spot.toLocaleString('en-US', {maximumFractionDigits:1})} (${hkMod.squeeze.spotChg >= 0 ? '+' : ''}${hkMod.squeeze.spotChg}%)</div>
+              </div>
+              <div class="kpi-box" style="background:var(--bg-subtle);">
+                <div class="kpi-label"><span>港交所主板总沽空比率</span><span class="badge ${hkMod.squeeze.mktShort >= 18 ? 'badge-red' : hkMod.squeeze.mktShort <= 13 ? 'badge-green' : 'badge-amber'}">${hkMod.squeeze.mktShort >= 18 ? '空头拥挤' : hkMod.squeeze.mktShort <= 13 ? '空头清淡' : '中性偏高'}</span></div>
+                <div class="kpi-val num" style="font-size:19px;">${hkMod.squeeze.mktShort.toFixed(2)}%</div>
+                <div class="kpi-foot num">官方日报 (${hkMod.squeeze.date.slice(5)}) · 警戒线 18%${APP.macro.hkTurnoverYi ? ' · 主板成交 ' + Math.round(APP.macro.hkTurnoverYi).toLocaleString() + '亿' : ''}${hkMod.squeeze.oi ? ' · 期指持仓 ' + hkMod.squeeze.oi.toLocaleString() : ''}</div>
+              </div>
+              <div class="kpi-box" style="background:var(--bg-subtle);">
+                <div class="kpi-label"><span>腾讯 (00700.HK) 沽空比率</span><span class="badge ${hkMod.squeeze.tcShort >= 18 ? 'badge-red' : hkMod.squeeze.tcShort <= 12 ? 'badge-green' : 'badge-blue'}">${hkMod.squeeze.tcShort >= 18 ? '做空偏重' : hkMod.squeeze.tcShort <= 12 ? '沽压极轻' : '常态可控'}</span></div>
+                <div class="kpi-val num" style="font-size:19px;">${hkMod.squeeze.tcShort.toFixed(2)}%</div>
+                <div class="kpi-foot num">腾讯沽空额 ${hkMod.squeeze.tcShortAmtYi.toFixed(2)} 亿港元（${hkMod.squeeze.date.slice(5)} HKEX 口径）</div>
+              </div>
+            </div>
+
+            <div class="callout ${hkMod.squeeze.level === 'green' ? 'green' : hkMod.squeeze.level === 'red' ? 'red' : 'amber'} mt-12">
+              <strong>当前剧本定性【${hkMod.squeeze.label}】：</strong>${hkMod.squeeze.plain}<br>
+              <strong>操作应对：</strong>${hkMod.squeeze.action}。
+            </div>
+
+            <!-- 30-second Plain-Chinese Explainer Box for Non-Derivatives Users -->
+            <div class="grid-3 mt-12" style="gap:10px;">
+              <div class="kpi-box" style="padding:10px 12px;background:var(--bg-subtle);">
+                <div style="font-size:12px;font-weight:700;color:var(--ink-primary);">① 什么是「期指高水」？</div>
+                <div style="font-size:11.8px;color:var(--ink-secondary);margin-top:4px;">期货价格 <b>高于</b> 现货价格叫「高水」（正点数），说明有人急着在期货市场抢着买入，往往比现货涨得更快。</div>
+              </div>
+              <div class="kpi-box" style="padding:10px 12px;background:var(--bg-subtle);">
+                <div style="font-size:12px;font-weight:700;color:var(--ink-primary);">② 为什么叫「存量逼空与空头平仓」？</div>
+                <div style="font-size:11.8px;color:var(--ink-secondary);margin-top:4px;">如果<b>港元没走强</b>（没新外资进港），却出现期指高水，说明买盘是原本做空的外资亏损被迫买回平仓（轧空/逼空），不是长线增量资金。</div>
+              </div>
+              <div class="kpi-box" style="padding:10px 12px;background:var(--bg-subtle);">
+                <div style="font-size:12px;font-weight:700;color:var(--ink-primary);">③ 实战怎么用来避坑？</div>
+                <div style="font-size:11.8px;color:var(--ink-secondary);margin-top:4px;"><b>存量逼空</b>涨得急但空头平完就容易回落 → <b>不要追高阳线</b>；只有「港元走强 + 高水 + 南向净买」才是真增量主升！</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: Factor 4 (Monthly HK Unlock Schedule - 48M Wind Dataset from User Chart) -->
+          <div class="card mt-14">
+            <div class="toolbar-row" style="margin-bottom:8px;">
+              <div>
+                <span class="card-title">④ 港股每月解禁金额与筹码抽血周期（Wind 解禁市值口径 · 亿港元）</span>
+                <div style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">四年周期月均跃迁：2023/24 <b>58.4亿</b> → 2024/25 <b>272.8亿</b> → 2025/26 <b>575.1亿</b> → 2026/27 <b>1,698.4亿</b></div>
+              </div>
+              <div class="pill-bar">
+                <button type="button" class="btn btn-sm ${APP.hkUnlockView !== 'all48' ? 'active' : ''}" data-hkunlockv="recent12">聚焦近12个月 (26/07–27/06)</button>
+                <button type="button" class="btn btn-sm ${APP.hkUnlockView === 'all48' ? 'active' : ''}" data-hkunlockv="all48">4年全景对比 (48个月)</button>
+              </div>
+            </div>
+            <div class="chart-stage">${hkSvgs.unlockSvg}</div>
+            <div class="callout ${hkMod.unlock.level === 'red' ? 'red' : hkMod.unlock.level === 'amber' ? 'amber' : 'green'} mt-12" style="font-size:12.5px;">
+              <strong>解禁节奏前瞻：</strong>${hkMod.unlock.plain}
+              <span style="display:block;margin-top:4px;color:var(--ink-secondary);">即使腾讯等龙头自身无解禁，全市场天量解禁高峰也会分流港股存量池子资金、压制估值弹性；建议在解禁洪峰前保留足够现金，把主力低吸仓位留给洪峰冲击期或 2027年2月（371亿）喘息窗口。</span>
+            </div>
+          </div>
+        </div>
       `;
 
-      // Bind China Bond & A-Share Interactive Events
+      // Bind China Bond, A-Share & HK Flow Interactive Events
       el.querySelectorAll('[data-cnsub]').forEach(btn => {
         btn.addEventListener('click', () => {
           APP.subTabs.cnmarket = btn.getAttribute('data-cnsub');
@@ -4585,6 +5120,57 @@
           syncHashFromApp();
           renderShellAndActiveView();
         });
+      });
+      el.querySelectorAll('[data-hkunlockv]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          APP.hkUnlockView = btn.getAttribute('data-hkunlockv');
+          preserveViewContext(el, () => renderCnMarketView(computeCnBondModel(), computeAShareModel(), computeHkMarketModel()));
+        });
+      });
+      el.querySelectorAll('[data-hkscen]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-hkscen');
+          if (k === 'live') {
+            if (APP.simulation) { exitSimulation(true); return; }
+            pushUndo('恢复港股资金实盘');
+            const base = getLatestBaseline();
+            ['usdhkd','usdhkdChgPips','southboundNet','southbound5d','hsiBasis','hkShortRatio','tencentShortRatio'].forEach(f => {
+              APP.macro[f] = base.macro[f];
+            });
+            saveAppState();
+            renderShellAndActiveView();
+            showToast(`已恢复港股四维最新实盘基准 (${getSnapTradeDate()})`, { undo: true });
+            return;
+          }
+          const presets = {
+            usd_inflow: { label: '港股·增量美元入港共振', vals: { usdhkd: 7.7680, usdhkdChgPips: -42, southboundNet: 78.5, southbound5d: 215.0, hsiBasis: 48, hkShortRatio: 13.5, tencentShortRatio: 10.8 } },
+            squeeze_trap: { label: '港股·存量期指高水逼空', vals: { usdhkd: 7.8380, usdhkdChgPips: 18, southboundNet: -18.0, southbound5d: -95.0, hsiBasis: 85, hkShortRatio: 16.8, tencentShortRatio: 14.5 } },
+            drain_shock: { label: '港股·弱方抽水+南向流出', vals: { usdhkd: 7.8475, usdhkdChgPips: 35, southboundNet: -85.0, southbound5d: -240.0, hsiBasis: -55, hkShortRatio: 20.5, tencentShortRatio: 19.2 } }
+          };
+          const p = presets[k];
+          if (!p) return;
+          enterSimulation('hkflow', k, p.label, () => {
+            Object.assign(APP.macro, p.vals);
+          });
+        });
+      });
+      el.querySelectorAll('.hk-sb-bar').forEach(bar => {
+        bar.addEventListener('mouseenter', e => {
+          const row = hkMod.sb.series[Number(bar.getAttribute('data-idx'))];
+          if (row) showTip(e, `<strong>南向资金 · ${row.d}</strong><br>全天净${row.v >= 0 ? '买入' : '卖出'}：<b>${row.v >= 0 ? '+' : ''}${row.v.toFixed(2)} 亿港元</b>`);
+        });
+        bar.addEventListener('mousemove', moveTip);
+        bar.addEventListener('mouseleave', hideTip);
+      });
+      el.querySelectorAll('.hk-unlock-bar').forEach(bar => {
+        bar.addEventListener('mouseenter', e => {
+          const ym = bar.getAttribute('data-ym');
+          const amt = Number(bar.getAttribute('data-amt'));
+          const lvl = amt >= 2500 ? '🔴 天量解禁洪峰' : amt >= 1000 ? '🟡 中高抽血压力' : '🟢 压力轻量窗口';
+          showTip(e, `<strong>${ym} 港股解禁金额</strong><br>解禁市值：<b>${amt.toLocaleString()} 亿港元</b><br>${lvl}`);
+        });
+        bar.addEventListener('mousemove', moveTip);
+        bar.addEventListener('mouseleave', hideTip);
       });
       el.querySelectorAll('[data-bondscen]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -5502,12 +6088,14 @@
       });
     }
 
-    function renderTechFibView() {
+    function renderTechFibView(hkMod) {
       const el = document.getElementById('view-techfib');
+      const hk = hkMod || computeHkMarketModel();
       const allEval = APP.techStocks.map(s => ({ s, fib: calcTechFib(s) }));
       const filtered = APP.techFilter === 'all' ? allEval : allEval.filter(x => x.fib.cat === APP.techFilter);
       const curPair = allEval.find(x => x.s.symbol === APP.selectedTech) || allEval[0];
       const s = curPair.s, fib = curPair.fib, cur = s.currency;
+      const tcHk = s.symbol === '00700.HK' ? computeTencentHkVerdict(s, fib, hk) : null;
       const chartObj = buildSingleTechSvg(s, fib);
       const resRules = evaluateTechResonance(s, fib);
       const orders = getTechLadderOrders(s, fib);
@@ -5530,9 +6118,9 @@
           <div class="domain-title-wrap">
             <h2>
               <span>核心科技 7 大龙头 · 左侧低吸斐波那契统一工作台</span>
-              <span class="badge badge-blue">融合 NVDA + 腾讯00700 + 美股5核心科技</span>
+              <span class="badge badge-blue">融合 NVDA + 腾讯00700(联动港股四维) + 美股5龙头</span>
             </h2>
-            <p class="domain-desc">上方统一横向对比 7 大科技龙头的回撤深度、61.8%/78.6%低吸距离与十年 PE 分位；点击任一行切换下方单标的深度共振面板与阶梯挂单器。</p>
+            <p class="domain-desc">上方统一横向对比 7 大科技龙头的回撤深度、61.8%/78.6%低吸距离与十年 PE 分位；选中腾讯 (00700.HK) 时自动展开港股四维资金与解禁共振判断。</p>
           </div>
           <div class="pill-bar">
             <button type="button" class="btn btn-sm btn-primary" id="btnEditCurTech">✎ 更新 ${s.symbol} 数据</button>
@@ -5550,7 +6138,7 @@
                   <span class="badge ${fb.badge}" style="font-size:10.5px;padding:1px 6px;">${fb.cat==='dip'?'低吸区':fb.cat==='buy'?'等回踩':'观望'}</span>
                 </div>
                 <div class="num" style="font-size:17px;font-weight:800;">${item.currency}${item.close.toFixed(2)} <span class="${chgPct>=0?'c-green':'c-red'}" style="font-size:11.5px;">${chgPct>=0?'+':''}${chgPct.toFixed(2)}%</span></div>
-                <div class="kpi-foot num">回撤 ${fb.depth.toFixed(1)}% · ${item.pe < 0 ? 'PE亏损' : `PE ${item.pe.toFixed(1)}x (${item.pePct}%)`}</div>
+                <div class="kpi-foot num">回撤 ${fb.depth.toFixed(1)}% · ${item.pe < 0 ? 'PE亏损' : `PE ${item.pe.toFixed(1)}x (${item.pePct}%)`}${item.symbol === '00700.HK' ? ` · 港股${hk.composite}分` : ''}</div>
               </div>
             `;
           }).join('')}
@@ -5618,6 +6206,66 @@
             </table>
           </div>
         </div>
+
+        ${tcHk ? `
+          <!-- Exclusive Tencent (00700.HK) x Hong Kong 4-Factor Capital Flow Fusion Card -->
+          <div class="card mt-16" id="tencentHkFusionCard" style="border-left:4px solid ${tcHk.tone==='green'?'var(--green-main)':tcHk.tone==='amber'?'var(--gold-main)':'var(--brand-blue)'};">
+            <div class="card-head">
+              <div>
+                <div class="card-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span>🇭🇰 腾讯控股 (00700.HK) · 港股四维资金 × 斐波那契融合决策</span>
+                  <span class="badge ${tcHk.badge}">${tcHk.title}</span>
+                  <span class="badge ${hk.overall.badge} num">港股资金健康分 ${hk.composite}/100</span>
+                </div>
+                <div class="card-sub">系统自动将「港元增量外资 + 南向全天净买卖 + 存量期指高水逼空/腾讯沽空 + 港股每月解禁周期」实时融合至腾讯买卖节奏（切至美股标的时自动隐藏）</div>
+              </div>
+              <button type="button" class="btn btn-sm" onclick="jumpToDomain('cnmarket',{subKey:'cnmarket',subVal:'hkflow'})">查看 3C 港股四维详情 →</button>
+            </div>
+
+            <div class="grid-4">
+              <div class="kpi-box" style="padding:10px 12px;background:var(--bg-subtle);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                  <span style="font-size:11.5px;font-weight:700;">① 港元外资 ${termHelp('USDHKD')}</span>
+                  <span class="badge ${hk.fx.badge}" style="font-size:10.5px;">${hk.fx.label}</span>
+                </div>
+                <div class="num" style="font-size:17px;font-weight:800;margin-top:3px;">${hk.fx.val.toFixed(4)}</div>
+                <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:2px;">${hk.fx.hasNewUsd ? '增量美元入港，趋势更顺畅' : `距 7.85 弱方仅 ${hk.fx.pipsToWeak} 点，无新美元`}</div>
+              </div>
+
+              <div class="kpi-box" style="padding:10px 12px;background:var(--bg-subtle);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                  <span style="font-size:11.5px;font-weight:700;">② 南向资金 ${termHelp('HK_SOUTHBOUND')}</span>
+                  <span class="badge ${hk.sb.badge}" style="font-size:10.5px;">${hk.sb.label}</span>
+                </div>
+                <div class="num ${hk.sb.net >= 0 ? 'c-green' : 'c-red'}" style="font-size:17px;font-weight:800;margin-top:3px;">${hk.sb.net >= 0 ? '+' : ''}${hk.sb.net.toFixed(2)} 亿</div>
+                <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:2px;" class="num">5日 ${hk.sb.sum5d >= 0 ? '+' : ''}${hk.sb.sum5d.toFixed(1)}亿 · 10日 ${hk.sb.sum10d >= 0 ? '+' : ''}${hk.sb.sum10d.toFixed(1)}亿</div>
+              </div>
+
+              <div class="kpi-box" style="padding:10px 12px;background:var(--bg-subtle);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                  <span style="font-size:11.5px;font-weight:700;">③ 期指/腾讯沽空 ${termHelp('HK_BASIS')}</span>
+                  <span class="badge ${hk.squeeze.badge}" style="font-size:10.5px;">${hk.squeeze.label}</span>
+                </div>
+                <div class="num" style="font-size:17px;font-weight:800;margin-top:3px;">基差 ${hk.squeeze.basis >= 0 ? '+' : ''}${hk.squeeze.basis.toFixed(0)} 点</div>
+                <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:2px;" class="num">腾讯沽空 <strong>${hk.squeeze.tcShort.toFixed(1)}%</strong> · 大市 ${hk.squeeze.mktShort.toFixed(1)}%</div>
+              </div>
+
+              <div class="kpi-box" style="padding:10px 12px;background:var(--bg-subtle);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                  <span style="font-size:11.5px;font-weight:700;">④ 每月解禁周期 ${termHelp('HK_UNLOCK')}</span>
+                  <span class="badge ${hk.unlock.badge}" style="font-size:10.5px;">${hk.unlock.label}</span>
+                </div>
+                <div class="num" style="font-size:17px;font-weight:800;margin-top:3px;">${Math.round(hk.unlock.cur.amt).toLocaleString()} 亿<span style="font-size:11.5px;font-weight:500;color:var(--ink-muted);"> (${hk.unlock.cur.ym})</span></div>
+                <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:2px;" class="num">${hk.unlock.next ? `下月 ${hk.unlock.next.ym} <strong class="${hk.unlock.next.amt>=2500?'c-red':''}">${Math.round(hk.unlock.next.amt).toLocaleString()}亿</strong>` : '解禁平稳'}${hk.unlock.next2 ? ` → ${hk.unlock.next2.ym.slice(5)}月${Math.round(hk.unlock.next2.amt)}亿` : ''}</div>
+              </div>
+            </div>
+
+            <div class="callout ${tcHk.tone === 'green' ? 'green' : 'gold'} mt-12" style="margin-bottom:0;font-size:12.8px;line-height:1.65;">
+              <div><strong>🧭 系统综合研判：</strong>${tcHk.advice}</div>
+              <div style="margin-top:5px;"><strong>🎯 20% / 30% / 50% 建仓节奏动态修正：</strong>${tcHk.pacing}</div>
+            </div>
+          </div>
+        ` : ''}
 
         <!-- Single-Ticker Linked Deep-Dive Workstation -->
         <div class="grid-12 mt-16">
@@ -6502,11 +7150,12 @@
       const usMod = computeUsMacroSummary();
       const cnBond = computeCnBondModel();
       const ashareMod = computeAShareModel();
+      const hkMod = computeHkMarketModel();
       const goldMod = computeGoldModel();
       const cryptoMod = computeCryptoModel();
 
-      renderMacroRibbon(usMod, cnBond, ashareMod, goldMod);
-      renderSidebarNav(usMod, cnBond, ashareMod, goldMod, cryptoMod);
+      renderMacroRibbon(usMod, cnBond, ashareMod, goldMod, hkMod);
+      renderSidebarNav(usMod, cnBond, ashareMod, goldMod, cryptoMod, hkMod);
       syncGlobalDrawerInputs();
 
       // Show Active Domain Container & Render Only Active Domain while preserving UI context
@@ -6517,11 +7166,11 @@
 
       const activeEl = document.getElementById('view-' + APP.activeTab);
       preserveViewContext(activeEl, () => {
-        if (APP.activeTab === 'overview') renderOverviewView(usMod, cnBond, ashareMod, goldMod, cryptoMod);
+        if (APP.activeTab === 'overview') renderOverviewView(usMod, cnBond, ashareMod, goldMod, cryptoMod, hkMod);
         else if (APP.activeTab === 'usmacro') renderUsMacroView(usMod);
-        else if (APP.activeTab === 'cnmarket') renderCnMarketView(cnBond, ashareMod);
+        else if (APP.activeTab === 'cnmarket') renderCnMarketView(cnBond, ashareMod, hkMod);
         else if (APP.activeTab === 'dividend') renderDividendView();
-        else if (APP.activeTab === 'techfib') renderTechFibView();
+        else if (APP.activeTab === 'techfib') renderTechFibView(hkMod);
         else if (APP.activeTab === 'goldcrypto') renderGoldCryptoView(goldMod, cryptoMod);
       });
     }
