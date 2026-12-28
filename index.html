@@ -78,6 +78,17 @@
       --radius-sm: 5px;
       --radius-md: 8px;
       --radius-lg: 10px;
+
+      /* Unified Apple Fluid Motion Language */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.02);
+      --ease-in: cubic-bezier(0.4, 0, 1, 1);
+      --ease-std: cubic-bezier(0.25, 0.1, 0.25, 1);
+      --dur-press: 90ms;
+      --dur-micro: 140ms;
+      --dur-fast: 190ms;
+      --dur-base: 260ms;
+      --dur-value: 380ms;
     }
 
     [data-theme="dark"] {
@@ -158,6 +169,24 @@
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
+    /* Scoped 240ms theme crossfade (active only during toggle, 0% steady-state overhead) */
+    html.theme-transitioning,
+    html.theme-transitioning body,
+    html.theme-transitioning .topbar,
+    html.theme-transitioning .macro-ribbon,
+    html.theme-transitioning .sidebar,
+    html.theme-transitioning .card,
+    html.theme-transitioning .kpi-box,
+    html.theme-transitioning .cockpit-card,
+    html.theme-transitioning .callout,
+    html.theme-transitioning .dark-cockpit,
+    html.theme-transitioning .dc-item,
+    html.theme-transitioning .chart-stage,
+    html.theme-transitioning .table-wrap,
+    html.theme-transitioning .btn,
+    html.theme-transitioning .subtab-btn {
+      transition: background-color 240ms var(--ease-std), color 240ms var(--ease-std), border-color 240ms var(--ease-std) !important;
+    }
     .num, .mono, table td.num, table th.num {
       font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
       font-variant-numeric: tabular-nums;
@@ -177,6 +206,10 @@
       background: var(--bg-topbar);
       color: var(--ink-on-dark);
       border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      transition: box-shadow var(--dur-fast) var(--ease-out);
+    }
+    .topbar.is-scrolled {
+      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.24);
     }
     .topbar-main {
       display: flex;
@@ -185,6 +218,7 @@
       gap: 12px;
       padding: 9px 16px;
       flex-wrap: wrap;
+      transition: padding var(--dur-fast) var(--ease-out);
     }
     .brand-cluster {
       display: flex;
@@ -204,9 +238,10 @@
       color: var(--ink-on-dark);
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.15s;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-out);
     }
     .sidebar-toggle-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .sidebar-toggle-btn:active { transform: scale(0.94); }
     .brand-mark {
       padding: 3px 8px;
       border-radius: 4px;
@@ -233,6 +268,9 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      max-height: 28px;
+      overflow: hidden;
+      transition: max-height var(--dur-fast) var(--ease-out), opacity var(--dur-micro) var(--ease-out), margin var(--dur-fast) var(--ease-out);
     }
     .status-dot {
       display: inline-block;
@@ -240,8 +278,13 @@
       height: 7px;
       border-radius: 50%;
       background: #10B981;
+      transition: background-color var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-spring);
     }
     .status-dot.custom { background: #F59E0B; }
+    .status-dot.is-syncing {
+      background: #60A5FA;
+      animation: syncDotPulse 1s var(--ease-std) infinite;
+    }
 
     .topbar-actions {
       display: flex;
@@ -261,21 +304,43 @@
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.14s ease;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-out);
       white-space: nowrap;
     }
     .cmd-btn:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.28); }
-    .cmd-btn:active { transform: translateY(1px); }
+    .cmd-btn:active { transform: scale(0.965); }
     .cmd-btn.primary { background: #2563EB; border-color: #3B82F6; color: #FFFFFF; font-weight: 600; }
     .cmd-btn.primary:hover { background: #1D4ED8; }
     .cmd-btn.gold { background: rgba(217, 119, 6, 0.25); border-color: rgba(251, 191, 36, 0.45); color: #FDE68A; }
     .cmd-btn.gold:hover { background: rgba(217, 119, 6, 0.4); }
     .cmd-btn.is-active { background: #D97706; border-color: #FBBF24; color: #FFFFFF; font-weight: 600; }
+    .cmd-btn.is-done {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #A7F3D0;
+    }
     .cmd-btn:focus-visible, .btn:focus-visible, .nav-btn:focus-visible, .subtab-btn:focus-visible, .s-btn:focus-visible {
       outline: 2px solid #60A5FA;
       outline-offset: 2px;
     }
-    .btn:active, .nav-btn:active, .subtab-btn:active, .s-btn:active { transform: translateY(1px); }
+    .btn:active, .nav-btn:active, .subtab-btn:active, .s-btn:active, .sim-exit-btn:active, .toast-action-btn:active {
+      transform: scale(0.968);
+    }
+    .sync-icon {
+      display: inline-block;
+      line-height: 1;
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+    .sync-icon.is-spinning {
+      animation: spin360 760ms linear infinite;
+    }
+    .theme-icon {
+      display: inline-block;
+      transition: transform var(--dur-base) var(--ease-spring);
+    }
+    .cmd-btn.is-pop-in {
+      animation: microPopIn var(--dur-fast) var(--ease-spring);
+    }
 
     /* Clickable Sync Status Pill */
     .sync-status-btn {
@@ -289,11 +354,13 @@
       padding: 2px 9px;
       font-size: 11.5px;
       cursor: pointer;
-      transition: background 0.14s, border-color 0.14s;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-out);
       text-align: left;
       line-height: 1.3;
     }
     .sync-status-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.26); color: #F8FAFC; }
+    .sync-status-btn:active { transform: scale(0.975); }
+    .sync-status-btn.is-error-shake { animation: shakeX 260ms var(--ease-out); }
     .dirty-badge {
       display: inline-flex;
       align-items: center;
@@ -307,12 +374,15 @@
       font-size: 10.5px;
       font-weight: 800;
       line-height: 1;
+      animation: microPopIn var(--dur-fast) var(--ease-spring);
     }
 
-    /* More Actions Popover Menu */
+    /* More Actions Popover Menu (Origin-Locked Spring Reveal) */
     .topbar-more-wrap { position: relative; }
     .more-menu {
-      display: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
       position: absolute;
       right: 0;
       top: calc(100% + 6px);
@@ -323,8 +393,20 @@
       box-shadow: var(--shadow-float);
       padding: 6px;
       z-index: 120;
+      transform-origin: top right;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-6px) scale(0.95);
+      transition: opacity 130ms var(--ease-in), transform 130ms var(--ease-in), visibility 0ms linear 130ms;
     }
-    .more-menu.open { display: flex; flex-direction: column; gap: 2px; }
+    .more-menu.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-spring), visibility 0ms linear 0ms;
+    }
     .more-item {
       display: flex;
       align-items: center;
@@ -339,30 +421,47 @@
       font-size: 12.5px;
       text-align: left;
       cursor: pointer;
-      transition: background 0.12s;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-out);
     }
     .more-item:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+    .more-item:active { transform: scale(0.985); }
     .more-item:disabled { opacity: 0.42; cursor: not-allowed; }
     .more-item.danger { color: #FCA5A5; }
     .more-item.danger:hover:not(:disabled) { background: rgba(220, 38, 38, 0.24); color: #FEE2E2; }
     .more-item .kbd-hint { font-size: 10.5px; color: #94A3B8; font-family: monospace; }
     .more-sep { height: 1px; background: rgba(255, 255, 255, 0.12); margin: 4px 2px; }
 
-    /* Global Simulation Sandbox Banner */
+    /* Global Simulation Sandbox Banner (Smooth CSS Grid Row Reveal — Interruptible!) */
     .sim-banner {
-      display: none;
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.94), rgba(180, 83, 9, 0.94));
+      color: #FFFBEB;
+      border-top: 0 solid rgba(254, 243, 199, 0.35);
+      font-size: 12.5px;
+      font-weight: 600;
+      pointer-events: none;
+      transition: grid-template-rows var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+    }
+    .sim-banner.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      border-top-width: 1px;
+      pointer-events: auto;
+    }
+    .sim-banner-inner {
+      overflow: hidden;
+      min-height: 0;
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 6px 16px;
-      background: linear-gradient(90deg, rgba(217, 119, 6, 0.94), rgba(180, 83, 9, 0.94));
-      color: #FFFBEB;
-      border-top: 1px solid rgba(254, 243, 199, 0.35);
-      font-size: 12.5px;
-      font-weight: 600;
+      padding: 0 16px;
       flex-wrap: wrap;
+      transition: padding var(--dur-base) var(--ease-out);
     }
-    .sim-banner.open { display: flex; }
+    .sim-banner.open .sim-banner-inner { padding: 6px 16px; }
     .sim-exit-btn {
       padding: 3px 10px;
       border-radius: 999px;
@@ -372,7 +471,7 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.14s;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-out);
     }
     .sim-exit-btn:hover { background: rgba(15, 23, 42, 0.65); }
 
@@ -385,10 +484,19 @@
       align-items: center;
       gap: 6px 12px;
       flex-wrap: wrap;
-      transition: padding 0.16s ease;
+      max-height: 80px;
+      overflow: hidden;
+      transition: padding var(--dur-fast) var(--ease-out), max-height var(--dur-fast) var(--ease-out), opacity var(--dur-micro) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
     }
     .topbar.is-scrolled .macro-ribbon { padding: 3px 16px; }
-    .macro-ribbon.is-hidden { display: none; }
+    .macro-ribbon.is-hidden {
+      max-height: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      opacity: 0;
+      border-top-color: transparent;
+      pointer-events: none;
+    }
     .macro-track {
       display: inline-flex;
       align-items: center;
@@ -411,30 +519,48 @@
       gap: 3px;
       color: #CBD5E1;
       cursor: pointer;
-      padding: 1px 4px;
+      padding: 1px 5px;
       border-radius: 4px;
-      transition: background 0.14s;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-out);
       white-space: nowrap;
     }
-    .anchor-item:hover { background: rgba(255, 255, 255, 0.08); }
+    .anchor-item:hover { background: rgba(255, 255, 255, 0.1); }
+    .anchor-item:active { transform: scale(0.96); }
     .anchor-item .k { color: #94A3B8; font-size: 11px; }
-    .anchor-item .v { color: #F8FAFC; font-weight: 700; }
+    .anchor-item .v { color: #F8FAFC; font-weight: 700; border-radius: 3px; padding: 0 2px; }
     .anchor-item .v.is-red { color: #FCA5A5; }
     .anchor-item .v.is-green { color: #6EE7B7; }
     .anchor-item .v.is-amber { color: #FCD34D; }
     .ribbon-sep { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.15); flex-shrink: 0; }
 
-    /* Global Calibration Drawer */
+    /* Global Calibration Drawer (Smooth CSS Grid Row Reveal — Interruptible!) */
     .global-drawer {
-      display: none;
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
       background: var(--bg-drawer);
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 14px 16px;
+      border-top: 0 solid rgba(255, 255, 255, 0.12);
       color: #F1F5F9;
-      max-height: 62vh;
-      overflow-y: auto;
+      pointer-events: none;
+      transition: grid-template-rows var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
     }
-    .global-drawer.open { display: block; }
+    .global-drawer.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      border-top-width: 1px;
+      pointer-events: auto;
+    }
+    .global-drawer-inner {
+      overflow: hidden;
+      min-height: 0;
+      max-height: 62vh;
+      padding: 0 16px;
+      transition: padding var(--dur-base) var(--ease-out);
+    }
+    .global-drawer.open .global-drawer-inner {
+      overflow-y: auto;
+      padding: 14px 16px;
+    }
     .drawer-head {
       display: flex;
       align-items: center;
@@ -456,6 +582,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
     }
     .drawer-field.is-modified {
       border-color: rgba(251, 191, 36, 0.65);
@@ -474,6 +601,7 @@
       border-radius: 3px;
       font-weight: 700;
       flex-shrink: 0;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
     }
     .field-src-tag.auto { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; }
     .field-src-tag.manual { background: rgba(148, 163, 184, 0.22); color: #CBD5E1; }
@@ -487,8 +615,9 @@
       font-size: 12.5px;
       font-weight: 600;
       width: 100%;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
     }
-    .drawer-field input:focus { outline: none; border-color: #60A5FA; }
+    .drawer-field input:focus { outline: none; border-color: #60A5FA; box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.22); }
 
     /* Inline Self-Explaining Term Glossary Badge */
     .term-help {
@@ -507,9 +636,10 @@
       cursor: help;
       vertical-align: middle;
       line-height: 1;
-      transition: all 0.12s;
+      transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-spring);
     }
-    .term-help:hover { border-color: var(--brand-blue); color: var(--brand-blue); background: var(--blue-bg); }
+    .term-help:hover { border-color: var(--brand-blue); color: var(--brand-blue); background: var(--brand-blue-soft); transform: scale(1.1); }
+    .term-help:active { transform: scale(0.92); }
     th.sortable.sort-active { color: var(--brand-blue); }
 
     /* ==========================================================================
@@ -529,7 +659,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: width 0.18s ease;
+      overflow: hidden;
+      transition: width var(--dur-base) var(--ease-out), padding var(--dur-base) var(--ease-out);
     }
     .sidebar.collapsed {
       width: 62px;
@@ -552,6 +683,7 @@
       letter-spacing: 0.06em;
       color: var(--ink-faint);
       padding: 4px 10px 6px;
+      white-space: nowrap;
     }
     .nav-list {
       display: flex;
@@ -570,7 +702,7 @@
       background: transparent;
       color: var(--ink-secondary);
       cursor: pointer;
-      transition: all 0.14s ease;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-out);
     }
     .nav-btn:hover {
       background: var(--bg-hover);
@@ -594,10 +726,12 @@
       font-size: 12px;
       font-weight: 700;
       flex-shrink: 0;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-spring);
     }
     .nav-btn.active .nav-idx {
       background: var(--brand-blue);
       color: #FFFFFF;
+      transform: scale(1.04);
     }
     .nav-body { min-width: 0; flex: 1; }
     .nav-text {
@@ -607,6 +741,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 4px;
+      white-space: nowrap;
     }
     .nav-sub {
       font-size: 11px;
@@ -622,6 +757,7 @@
       height: 7px;
       border-radius: 50%;
       flex-shrink: 0;
+      transition: background-color var(--dur-fast) var(--ease-std);
     }
     .nav-dot.green { background: var(--green-main); }
     .nav-dot.amber { background: var(--amber-main); }
@@ -645,8 +781,8 @@
       max-width: 1600px;
     }
     .domain-view { display: none; }
-    .domain-view.active { display: block; animation: fadeIn 0.16s ease; }
-    @keyframes fadeIn { from { opacity: 0.4; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
+    .domain-view.active { display: block; }
+    .domain-view.active.is-entering { animation: viewEnter var(--dur-fast) var(--ease-out); }
 
     /* ==========================================================================
        5. REUSABLE CARDS, GRIDS, SUB-TABS, BADGES, TABLES & DRAWERS
@@ -677,16 +813,34 @@
       margin-top: 4px;
     }
 
-    /* Sub-Tabs inside Domains */
+    /* Sub-Tabs inside Domains (iOS Segmented Sliding Indicator) */
     .subtabs {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 6px;
       margin-bottom: 16px;
       overflow-x: auto;
       padding-bottom: 2px;
+      scrollbar-width: none;
     }
+    .subtabs::-webkit-scrollbar { display: none; }
+    .subtab-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: calc(100% - 2px);
+      border-radius: var(--radius-md);
+      background: var(--brand-blue);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: transform var(--dur-base) var(--ease-spring), width var(--dur-base) var(--ease-spring), opacity var(--dur-micro) var(--ease-out);
+    }
+    .subtabs.has-indicator .subtab-indicator { opacity: 1; }
     .subtab-btn {
+      position: relative;
+      z-index: 1;
       padding: 7px 14px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-subtle);
@@ -696,7 +850,7 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.14s;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out);
     }
     .subtab-btn:hover { background: var(--bg-hover); color: var(--ink-primary); }
     .subtab-btn.active {
@@ -704,8 +858,14 @@
       border-color: var(--brand-blue);
       color: #FFFFFF;
     }
+    .subtabs.has-indicator .subtab-btn.active {
+      background: transparent;
+      border-color: transparent;
+      color: #FFFFFF;
+    }
     .subpanel { display: none; }
     .subpanel.active { display: block; }
+    .subpanel.active.is-entering { animation: viewEnter 170ms var(--ease-out); }
 
     /* Cards & Grids */
     .card {
@@ -832,7 +992,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.14s;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
       white-space: nowrap;
     }
     .btn:hover { background: var(--bg-hover); color: var(--ink-primary); }
@@ -842,6 +1002,11 @@
       color: #FFFFFF;
     }
     .btn-primary:hover { opacity: 0.92; color: #FFFFFF; }
+    .btn.is-done {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+    }
     .btn-sm { padding: 3px 8px; font-size: 11.5px; }
 
     .toolbar-row {
@@ -854,7 +1019,7 @@
     }
     .pill-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    /* Inputs & Sliders */
+    /* Inputs & Apple Tactile Range Sliders */
     .input-sm, .select-sm {
       padding: 5px 9px;
       border-radius: var(--radius-sm);
@@ -862,12 +1027,56 @@
       background: var(--bg-card);
       color: var(--ink-primary);
       font-size: 12.5px;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
     }
-    .input-sm:focus, .select-sm:focus { outline: none; border-color: var(--border-focus); }
+    .input-sm:focus, .select-sm:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
     input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
       width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-muted);
       accent-color: var(--brand-blue);
       cursor: pointer;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid var(--brand-blue);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      transition: transform var(--dur-press) var(--ease-spring), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    input[type="range"]:hover::-webkit-slider-thumb {
+      transform: scale(1.1);
+      box-shadow: 0 2px 7px rgba(37, 99, 235, 0.35);
+    }
+    input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.2);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid var(--brand-blue);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      transition: transform var(--dur-press) var(--ease-spring), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    input[type="range"]:active::-moz-range-thumb { transform: scale(1.2); }
+    .is-dragging-val {
+      color: var(--brand-blue) !important;
+      transition: color var(--dur-press) var(--ease-out);
     }
 
     /* Progress Bars */
@@ -881,7 +1090,7 @@
     .bar-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.22s ease;
+      transition: width var(--dur-value) var(--ease-out), background-color var(--dur-fast) var(--ease-std);
     }
 
     /* Data Tables */
@@ -906,9 +1115,11 @@
       border-bottom: 1px solid var(--border-subtle);
       white-space: nowrap;
       user-select: none;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
     }
     thead th.sortable { cursor: pointer; }
     thead th.sortable:hover { color: var(--brand-blue); background: var(--bg-hover); }
+    tbody tr { transition: background-color var(--dur-micro) var(--ease-out); }
     tbody td {
       padding: 8.5px 11px;
       border-bottom: 1px solid var(--border-subtle);
@@ -923,7 +1134,7 @@
     .text-center { text-align: center !important; }
     .sub-note { display: block; font-size: 11px; color: var(--ink-muted); margin-top: 2px; font-weight: 400; }
 
-    /* Progressive Disclosure Drawers (<details>) */
+    /* Progressive Disclosure Drawers (<details>) with Smooth Chevron & Reveal */
     details.disclosure {
       margin-top: 14px;
       background: var(--bg-card);
@@ -945,19 +1156,29 @@
       justify-content: space-between;
       gap: 10px;
       user-select: none;
-      transition: background 0.14s;
+      transition: background-color var(--dur-micro) var(--ease-out);
     }
     details.disclosure > summary::-webkit-details-marker { display: none; }
     details.disclosure > summary:hover { background: var(--bg-hover); }
     details.disclosure > summary::after {
-      content: "展开详情 ▾";
-      font-size: 11.5px;
-      font-weight: 600;
+      content: "▾";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      font-size: 12px;
       color: var(--brand-blue);
       flex-shrink: 0;
+      transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
     }
     details.disclosure[open] > summary { border-bottom: 1px solid var(--border-subtle); }
-    details.disclosure[open] > summary::after { content: "收起 ▴"; }
+    details.disclosure[open] > summary::after { transform: rotate(180deg); background: var(--brand-blue-soft); }
+    details.disclosure[open] > .disclosure-body {
+      animation: disclosureReveal var(--dur-fast) var(--ease-out);
+    }
     .disclosure-body { padding: 15px 16px; }
 
     /* SVG & Chart Containers */
@@ -975,6 +1196,18 @@
       width: 100%;
       height: auto;
     }
+    .chart-stage svg .hk-sb-bar,
+    .chart-stage svg .hk-ul-bar,
+    .chart-stage svg .tech-pt,
+    .chart-stage svg .etf-pt,
+    .chart-stage svg [data-tip] {
+      transition: opacity var(--dur-micro) var(--ease-out), filter var(--dur-micro) var(--ease-out);
+    }
+    .chart-stage svg .hk-sb-bar:hover,
+    .chart-stage svg .hk-ul-bar:hover,
+    .chart-stage svg [data-tip]:hover {
+      filter: brightness(1.14);
+    }
 
     /* Domain Clickable Overview Cards */
     .cockpit-card {
@@ -984,7 +1217,7 @@
       padding: 14px 15px;
       box-shadow: var(--shadow-card);
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -995,6 +1228,7 @@
       border-color: var(--brand-blue);
       box-shadow: var(--shadow-float);
     }
+    .cockpit-card:active { transform: scale(0.99); }
     .signal-item {
       display: flex;
       align-items: flex-start;
@@ -1005,9 +1239,14 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border-subtle);
       cursor: pointer;
-      transition: background 0.14s, border-color 0.14s;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-out);
     }
     .signal-item:hover { background: var(--bg-hover); border-color: var(--brand-blue); }
+    .signal-item:active { transform: scale(0.992); }
+    .signal-item > span:last-child {
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    .signal-item:hover > span:last-child { transform: translateX(3px); }
 
     /* Score Buttons for Crypto Matrix */
     .score-group { display: inline-flex; gap: 3px; }
@@ -1020,26 +1259,39 @@
       color: var(--ink-muted);
       cursor: pointer;
       font-family: monospace;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-out);
     }
     .s-btn.on-neg { background: var(--red-main); border-color: var(--red-main); color: #FFF; font-weight: 700; }
     .s-btn.on-zero { background: var(--ink-muted); border-color: var(--ink-muted); color: #FFF; font-weight: 700; }
     .s-btn.on-pos { background: var(--green-main); border-color: var(--green-main); color: #FFF; font-weight: 700; }
 
-    /* Floating Tooltip, Modal & Toast */
+    /* Floating Tooltip (GPU translate3d + smooth scale/fade), Modal & Toast */
     .floating-tip {
       position: fixed;
-      z-index: 120;
+      top: 0;
+      left: 0;
+      z-index: 125;
       pointer-events: none;
-      display: none;
       background: rgba(15, 23, 42, 0.96);
       color: #F8FAFC;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 6px;
+      border-radius: 7px;
       padding: 8px 11px;
       font-size: 12px;
       line-height: 1.5;
       box-shadow: var(--shadow-float);
       max-width: 290px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate3d(var(--tx, -999px), var(--ty, -999px), 0) scale(0.96);
+      transform-origin: top left;
+      transition: opacity 120ms var(--ease-out), visibility 0ms linear 120ms;
+    }
+    .floating-tip.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(1);
+      transition: opacity 130ms var(--ease-out), visibility 0ms linear 0ms;
     }
     .toast-box {
       position: fixed;
@@ -1055,15 +1307,23 @@
       font-size: 12.5px;
       box-shadow: var(--shadow-float);
       opacity: 0;
-      transform: translateY(10px);
+      visibility: hidden;
+      transform: translate3d(0, 14px, 0) scale(0.97);
       pointer-events: none;
-      transition: all 0.2s ease;
+      transition: opacity 170ms var(--ease-in), transform 170ms var(--ease-in), visibility 0ms linear 170ms;
       max-width: 440px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
-    .toast-box.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .toast-box.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+      transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-spring), visibility 0ms linear 0ms;
+    }
+    .toast-box.is-bump { animation: toastBump 180ms var(--ease-spring); }
     .toast-action-btn {
       padding: 3px 9px;
       border-radius: 4px;
@@ -1075,20 +1335,32 @@
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-out);
     }
     .toast-action-btn:hover { background: #2563EB; color: #FFFFFF; }
 
+    /* Shared Modal Dialog (Always Mounted, Interruptible Spring Open / Fast Exit) */
     .modal-mask {
       position: fixed;
       inset: 0;
       z-index: 110;
-      background: rgba(15, 23, 42, 0.62);
-      display: none;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(3px);
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 150ms var(--ease-in), visibility 0ms linear 150ms;
     }
-    .modal-mask.open { display: flex; }
+    .modal-mask.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity var(--dur-fast) var(--ease-out), visibility 0ms linear 0ms;
+    }
     .modal-card {
       background: var(--bg-card);
       color: var(--ink-primary);
@@ -1100,23 +1372,40 @@
       overflow-y: auto;
       padding: 18px 20px;
       box-shadow: var(--shadow-float);
+      transform: translate3d(0, 10px, 0) scale(0.96);
+      opacity: 0;
+      transition: transform 150ms var(--ease-in), opacity 140ms var(--ease-in);
+    }
+    .modal-mask.open .modal-card {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      transition: transform var(--dur-base) var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
     }
 
     /* ==========================================================================
-       6. WAVE A/B/C: CMD+K PALETTE, DARK COCKPIT, DRAWER GROUPS & MOBILE SHEET
+       6. WAVE A/B/C: CMD+K PALETTE, DARK COCKPIT, DRAWER GROUPS & MOTION KEYFRAMES
        ========================================================================== */
     .cmdk-mask {
       position: fixed;
       inset: 0;
       z-index: 120;
-      background: rgba(15, 23, 42, 0.58);
-      backdrop-filter: blur(3px);
-      display: none;
+      background: rgba(15, 23, 42, 0.54);
+      backdrop-filter: blur(4px);
+      display: flex;
       align-items: flex-start;
       justify-content: center;
       padding: 10vh 14px 16px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 130ms var(--ease-in), visibility 0ms linear 130ms;
     }
-    .cmdk-mask.open { display: flex; }
+    .cmdk-mask.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity var(--dur-fast) var(--ease-out), visibility 0ms linear 0ms;
+    }
     .cmdk-card {
       background: var(--bg-card);
       color: var(--ink-primary);
@@ -1126,6 +1415,14 @@
       width: 100%;
       box-shadow: var(--shadow-float);
       overflow: hidden;
+      transform: translate3d(0, -10px, 0) scale(0.975);
+      opacity: 0;
+      transition: transform 130ms var(--ease-in), opacity 120ms var(--ease-in);
+    }
+    .cmdk-mask.open .cmdk-card {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      transition: transform 220ms var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
     }
     .cmdk-input-row {
       display: flex;
@@ -1163,11 +1460,13 @@
       text-align: left;
       cursor: pointer;
       font-size: 12.8px;
+      transition: background-color 110ms var(--ease-out), color 110ms var(--ease-out), transform var(--dur-press) var(--ease-out);
     }
     .cmdk-item:hover, .cmdk-item.is-active {
       background: var(--bg-active);
       color: var(--brand-blue);
     }
+    .cmdk-item:active { transform: scale(0.99); }
     .cmdk-item-sub { font-size: 11.5px; color: var(--ink-muted); margin-top: 1px; }
     .cmdk-foot {
       display: flex;
@@ -1206,12 +1505,14 @@
       border: 1px solid var(--border-subtle);
       background: var(--bg-card);
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
     }
     .dc-item:hover {
       border-color: var(--brand-blue);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
     }
+    .dc-item:active { transform: scale(0.99); }
     .dc-item.sev-red { border-left: 3px solid var(--red-main); }
     .dc-item.sev-amber { border-left: 3px solid var(--gold-main); }
     .dc-item.sev-green { border-left: 3px solid var(--green-main); }
@@ -1242,8 +1543,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out);
     }
+    .drawer-group-details summary:hover { background: rgba(255, 255, 255, 0.04); }
     .drawer-group-details summary::-webkit-details-marker { display: none; }
+    .drawer-group-details[open] .drawer-group-body { animation: disclosureReveal var(--dur-fast) var(--ease-out); }
     .drawer-group-body { padding: 4px 10px 10px; }
     .field-reset-btn {
       border: 1px solid rgba(251, 191, 36, 0.55);
@@ -1255,8 +1559,59 @@
       line-height: 1.5;
       cursor: pointer;
       margin-left: 4px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-press) var(--ease-out);
+      animation: microPopIn var(--dur-fast) var(--ease-spring);
     }
     .field-reset-btn:hover { background: #F59E0B; color: #0F172A; }
+    .field-reset-btn:active { transform: scale(0.9); }
+
+    /* Value-Change Subtle Flash & Micro Keyframes */
+    .val-flash-up { animation: valFlashUp var(--dur-value) var(--ease-out); }
+    .val-flash-down { animation: valFlashDown var(--dur-value) var(--ease-out); }
+    .val-flash-neutral { animation: valFlashNeutral var(--dur-value) var(--ease-out); }
+
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translate3d(0, 6px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes disclosureReveal {
+      from { opacity: 0; transform: translate3d(0, -4px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes microPopIn {
+      from { opacity: 0; transform: scale(0.84); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes toastBump {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      45% { transform: translate3d(0, -2px, 0) scale(1.015); }
+      100% { transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes spin360 {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes syncDotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.75); }
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      65% { transform: translateX(3px); }
+    }
+    @keyframes valFlashUp {
+      0% { background-color: rgba(16, 185, 129, 0.24); border-radius: 4px; }
+      100% { background-color: transparent; }
+    }
+    @keyframes valFlashDown {
+      0% { background-color: rgba(239, 68, 68, 0.22); border-radius: 4px; }
+      100% { background-color: transparent; }
+    }
+    @keyframes valFlashNeutral {
+      0% { background-color: rgba(59, 130, 246, 0.2); border-radius: 4px; }
+      100% { background-color: transparent; }
+    }
 
     /* ==========================================================================
        7. RESPONSIVE BREAKPOINTS (TABLET & MOBILE ~360px)
@@ -1280,6 +1635,7 @@
         overflow-y: hidden;
         padding: 4px 10px !important;
         gap: 6px;
+        max-height: 40px;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
       }
@@ -1287,9 +1643,21 @@
       .macro-track { flex-wrap: nowrap !important; flex-shrink: 0; gap: 5px; }
       .anchor-item { flex-shrink: 0; white-space: nowrap; padding: 2px 6px; font-size: 11px; }
       .track-tag { flex-shrink: 0; white-space: nowrap; }
-      /* Auto-collapse secondary header lines when scrolling on mobile to free 85%+ viewport */
-      .topbar.is-scrolled .brand-sub,
-      .topbar.is-scrolled .macro-ribbon { display: none !important; }
+      /* Smooth hysteresis collapse on scroll (no hard 1-frame snap!) */
+      .topbar.is-scrolled .brand-sub {
+        max-height: 0;
+        opacity: 0;
+        margin: 0;
+        pointer-events: none;
+      }
+      .topbar.is-scrolled .macro-ribbon {
+        max-height: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        opacity: 0;
+        border-top-color: transparent;
+        pointer-events: none;
+      }
       .topbar.is-scrolled .topbar-main { padding: 5px 10px; }
       .sidebar, .sidebar.collapsed {
         width: 100%;
@@ -1321,7 +1689,21 @@
       .brand-titles h1 { font-size: 13.5px; }
       .kpi-val { font-size: 19px; }
       .cmd-label-desktop { display: none; }
-      .sim-banner { padding: 6px 10px; font-size: 11.5px; }
+      .sim-banner.open .sim-banner-inner { padding: 6px 10px; font-size: 11.5px; }
+    }
+
+    /* Respect OS "Reduce Motion" Accessibility Setting Globally */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .cockpit-card:hover, .dc-item:hover, .signal-item:hover > span:last-child,
+      .btn:active, .cmd-btn:active, .nav-btn:active, .subtab-btn:active {
+        transform: none !important;
+      }
     }
   </style>
 </head>
@@ -1354,8 +1736,8 @@
           <span id="drawerBtnLabel">⚙ 基准调参</span>
           <span class="dirty-badge" id="dirtyCountBadge" style="display:none;">0</span>
         </button>
-        <button type="button" class="cmd-btn" id="btnGlobalLiveSync" title="拉取最新云端快照并叠加实时盘口 (快捷键 R)">⟳ 刷新</button>
-        <button type="button" class="cmd-btn" id="btnThemeSwitch" title="切换浅色投研 / 暗夜终端主题">☾ 暗夜</button>
+        <button type="button" class="cmd-btn" id="btnGlobalLiveSync" title="拉取最新云端快照并叠加实时盘口 (快捷键 R)"><span class="sync-icon" id="globalSyncIcon">⟳</span><span id="globalSyncText">刷新</span></button>
+        <button type="button" class="cmd-btn" id="btnThemeSwitch" title="切换浅色投研 / 暗夜终端主题"><span class="theme-icon" id="globalThemeIcon">☾</span><span id="globalThemeText">暗夜</span></button>
         <div class="topbar-more-wrap">
           <button type="button" class="cmd-btn" id="btnMoreMenu" aria-expanded="false" aria-haspopup="menu" title="数据源健康、快照备份与重置">⋯ 更多</button>
           <div class="more-menu" id="topbarMoreMenu" role="menu">
@@ -1374,8 +1756,10 @@
 
     <!-- Global Simulation Mode Banner (Visible ONLY when simulating a scenario) -->
     <div class="sim-banner" id="simBanner" role="alert">
-      <span id="simBannerText">🧪 当前处于【模拟推演】状态 · 非真实实盘行情（不会覆盖您的实盘数据）</span>
-      <button type="button" class="sim-exit-btn" id="btnExitSimulation">✕ 退出推演，回到实盘</button>
+      <div class="sim-banner-inner">
+        <span id="simBannerText">🧪 当前处于【模拟推演】状态 · 非真实实盘行情（不会覆盖您的实盘数据）</span>
+        <button type="button" class="sim-exit-btn" id="btnExitSimulation">✕ 退出推演，回到实盘</button>
+      </div>
     </div>
 
     <!-- Dual-Track Global Macro Pricing Anchor Ribbon -->
@@ -1383,21 +1767,23 @@
 
     <!-- Collapsible Global Single-Source-of-Truth Calibration Drawer -->
     <div class="global-drawer" id="globalDrawer">
-      <div class="drawer-head">
-        <div>
-          <strong style="font-size:13px;">全局共享宏观定价锚校准中枢</strong>
-          <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">
-            <span class="field-src-tag manual">低频</span> 优先置顶，需按需校准 ·
-            <span class="field-src-tag auto">自动</span> GitHub Actions 14 源每日自动更新 ·
-            <span class="field-src-tag dirty">已改</span> 支持单项 ↺ 还原
+      <div class="global-drawer-inner">
+        <div class="drawer-head">
+          <div>
+            <strong style="font-size:13px;">全局共享宏观定价锚校准中枢</strong>
+            <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">
+              <span class="field-src-tag manual">低频</span> 优先置顶，需按需校准 ·
+              <span class="field-src-tag auto">自动</span> GitHub Actions 14 源每日自动更新 ·
+              <span class="field-src-tag dirty">已改</span> 支持单项 ↺ 还原
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="cmd-btn" id="btnCopyActionsJson" title="把您修改的低频参数生成 JSON，可直接粘贴至 GitHub Actions">📋 复制 Actions 覆盖 JSON</button>
+            <button type="button" class="cmd-btn" id="btnCloseDrawer">收起 ✕</button>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="cmd-btn" id="btnCopyActionsJson" title="把您修改的低频参数生成 JSON，可直接粘贴至 GitHub Actions">📋 复制 Actions 覆盖 JSON</button>
-          <button type="button" class="cmd-btn" id="btnCloseDrawer">收起 ✕</button>
-        </div>
+        <div id="globalDrawerGrid"></div>
       </div>
-      <div id="globalDrawerGrid"></div>
     </div>
   </header>
 
@@ -2345,9 +2731,16 @@
       const btn = document.getElementById('btnTopUndo');
       if (!btn) return;
       if (UNDO_STACK.length > 0) {
+        const wasHidden = btn.style.display === 'none';
         const top = UNDO_STACK[UNDO_STACK.length - 1];
         btn.style.display = 'inline-flex';
         btn.title = `撤销：${top.label} (快捷键 Ctrl/⌘+Z，共 ${UNDO_STACK.length} 步历史)`;
+        if (wasHidden && !prefersReducedMotion()) {
+          btn.classList.remove('is-pop-in');
+          void btn.offsetWidth;
+          btn.classList.add('is-pop-in');
+          setTimeout(() => btn.classList.remove('is-pop-in'), 220);
+        }
       } else {
         btn.style.display = 'none';
       }
@@ -3110,9 +3503,26 @@
       };
     }
 
+    function prefersReducedMotion() {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    function flashButtonDone(btn, doneLabel = '✓ 已完成', ms = 1200) {
+      if (!btn) return;
+      if (!btn._origHtml) btn._origHtml = btn.innerHTML;
+      clearTimeout(btn._doneTimer);
+      btn.classList.add('is-done');
+      btn.innerHTML = doneLabel;
+      btn._doneTimer = setTimeout(() => {
+        btn.classList.remove('is-done');
+        if (btn._origHtml) btn.innerHTML = btn._origHtml;
+      }, ms);
+    }
+
     function showToast(msg, opts) {
       const el = document.getElementById('globalToast');
       if (!el) return;
+      const wasShowing = el.classList.contains('show');
       el.innerHTML = '';
       const span = document.createElement('span');
       span.textContent = msg;
@@ -3145,14 +3555,23 @@
       }
 
       el.classList.add('show');
+      if (wasShowing && !prefersReducedMotion()) {
+        el.classList.remove('is-bump');
+        void el.offsetWidth;
+        el.classList.add('is-bump');
+      }
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove('show'), duration);
+      el._timer = setTimeout(() => {
+        el.classList.remove('show');
+        el.classList.remove('is-bump');
+      }, duration);
     }
 
-    async function copyTextReliable(text, successMsg, fallbackTitle) {
+    async function copyTextReliable(text, successMsg, fallbackTitle, triggerBtn) {
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(text);
+          if (triggerBtn) flashButtonDone(triggerBtn, '✓ 已复制');
           showToast(successMsg);
           return true;
         }
@@ -3167,6 +3586,7 @@
         const ok = document.execCommand('copy');
         ta.remove();
         if (ok) {
+          if (triggerBtn) flashButtonDone(triggerBtn, '✓ 已复制');
           showToast(successMsg);
           return true;
         }
@@ -3194,24 +3614,25 @@
     function showTip(evt, html) {
       if (!tipEl) return;
       tipEl.innerHTML = html;
-      tipEl.style.display = 'block';
+      tipEl.classList.add('is-visible');
       moveTip(evt);
     }
     function moveTip(evt) {
-      if (!tipEl || tipEl.style.display === 'none') return;
+      if (!tipEl || !tipEl.classList.contains('is-visible')) return;
       const pad = 14;
       const cx = evt.clientX ?? (evt.target && evt.target.getBoundingClientRect ? evt.target.getBoundingClientRect().left + 12 : 100);
       const cy = evt.clientY ?? (evt.target && evt.target.getBoundingClientRect ? evt.target.getBoundingClientRect().bottom + 8 : 100);
       let x = cx + pad;
       let y = cy + pad;
-      const rect = tipEl.getBoundingClientRect();
-      if (x + rect.width > window.innerWidth - 10) x = cx - rect.width - pad;
-      if (y + rect.height > window.innerHeight - 10) y = cy - rect.height - pad;
-      tipEl.style.left = Math.max(8, x) + 'px';
-      tipEl.style.top = Math.max(8, y) + 'px';
+      const w = tipEl.offsetWidth || 240;
+      const h = tipEl.offsetHeight || 64;
+      if (x + w > window.innerWidth - 10) x = cx - w - pad;
+      if (y + h > window.innerHeight - 10) y = cy - h - pad;
+      tipEl.style.setProperty('--tx', Math.round(Math.max(8, x)) + 'px');
+      tipEl.style.setProperty('--ty', Math.round(Math.max(8, y)) + 'px');
     }
     function hideTip() {
-      if (tipEl) tipEl.style.display = 'none';
+      if (tipEl) tipEl.classList.remove('is-visible');
     }
 
     function openGlossaryModal(title, html) {
@@ -3358,11 +3779,104 @@
       if (bRef) bRef.addEventListener('click', () => { closeModal(); runGlobalLiveSync(); });
     }
 
-    // Preserve local UI context (<details> open state, horizontal table scroll, active input focus) across partial/full re-renders
+    // FLIP Subtab Segmented Sliding Indicator + Numeric Value-Diff Highlighter
+    const LAST_SUBTAB_RECT = {};
+    let LAST_RIBBON_VALS = null;
+    let LAST_ACTIVE_DOMAIN = null;
+
+    function parseFirstNum(txt) {
+      const m = String(txt || '').replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+      return m ? parseFloat(m[0]) : NaN;
+    }
+
+    function applyValueFlash(el, prevText, nextText) {
+      if (!el || prevText === nextText || prefersReducedMotion()) return;
+      const n1 = parseFirstNum(prevText);
+      const n2 = parseFirstNum(nextText);
+      let cls = 'val-flash-neutral';
+      if (Number.isFinite(n1) && Number.isFinite(n2) && Math.abs(n2 - n1) > 1e-6) {
+        cls = n2 > n1 ? 'val-flash-up' : 'val-flash-down';
+      }
+      el.classList.remove('val-flash-up', 'val-flash-down', 'val-flash-neutral');
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), 420);
+    }
+
+    function captureRibbonValues() {
+      const map = {};
+      document.querySelectorAll('#macroRibbon .anchor-item').forEach(it => {
+        const k = it.querySelector('.k');
+        const v = it.querySelector('.v');
+        if (k && v) map[k.textContent.trim()] = v.textContent.trim();
+      });
+      return map;
+    }
+
+    function flashChangedRibbonValues(prevMap) {
+      if (!prevMap || !Object.keys(prevMap).length || prefersReducedMotion()) return;
+      document.querySelectorAll('#macroRibbon .anchor-item').forEach(it => {
+        const k = it.querySelector('.k');
+        const v = it.querySelector('.v');
+        if (!k || !v) return;
+        const key = k.textContent.trim();
+        const nextVal = v.textContent.trim();
+        if (prevMap[key] !== undefined && prevMap[key] !== nextVal) {
+          applyValueFlash(v, prevMap[key], nextVal);
+        }
+      });
+    }
+
+    function syncSubtabIndicator(sectionEl, prevInfo) {
+      if (!sectionEl) return false;
+      const bar = sectionEl.querySelector('.subtabs');
+      if (!bar) return false;
+      const activeBtn = bar.querySelector('.subtab-btn.active');
+      if (!activeBtn) return false;
+      const key = sectionEl.id + '::' + (activeBtn.textContent || '').trim();
+      const targetLeft = activeBtn.offsetLeft;
+      const targetWidth = activeBtn.offsetWidth;
+      if (targetWidth <= 0) return false;
+
+      let ind = bar.querySelector('.subtab-indicator');
+      if (!ind) {
+        ind = document.createElement('span');
+        ind.className = 'subtab-indicator';
+        ind.setAttribute('aria-hidden', 'true');
+        bar.insertBefore(ind, bar.firstChild);
+      }
+      bar.classList.add('has-indicator');
+
+      const changed = Boolean(prevInfo && prevInfo.key && prevInfo.key !== key);
+      if (changed && !prefersReducedMotion()) {
+        ind.style.transition = 'none';
+        ind.style.width = prevInfo.width + 'px';
+        ind.style.transform = `translate3d(${prevInfo.left}px, 0, 0)`;
+        void ind.offsetWidth;
+        requestAnimationFrame(() => {
+          ind.style.transition = '';
+          ind.style.width = targetWidth + 'px';
+          ind.style.transform = `translate3d(${targetLeft}px, 0, 0)`;
+        });
+      } else {
+        ind.style.transition = 'none';
+        ind.style.width = targetWidth + 'px';
+        ind.style.transform = `translate3d(${targetLeft}px, 0, 0)`;
+        requestAnimationFrame(() => { ind.style.transition = ''; });
+      }
+      LAST_SUBTAB_RECT[sectionEl.id] = { key, left: targetLeft, width: targetWidth };
+      return changed;
+    }
+
+    // Preserve local UI context (<details> open state, horizontal table scroll, active input focus) + Fluid Motion Continuity
     function preserveViewContext(sectionEl, renderFn) {
       if (!sectionEl) { renderFn(); return; }
       const detailStates = Array.from(sectionEl.querySelectorAll('details.disclosure')).map(d => d.open);
       const tableScrolls = Array.from(sectionEl.querySelectorAll('.table-wrap')).map(t => t.scrollLeft);
+      const prevSubBtn = sectionEl.querySelector('.subtabs .subtab-btn.active');
+      const prevSubInfo = prevSubBtn
+        ? { key: sectionEl.id + '::' + (prevSubBtn.textContent || '').trim(), left: prevSubBtn.offsetLeft, width: prevSubBtn.offsetWidth }
+        : LAST_SUBTAB_RECT[sectionEl.id] || null;
+      const prevKpis = Array.from(sectionEl.querySelectorAll('.kpi-val')).map(el => el.textContent.trim());
       const ae = document.activeElement;
       const focusState = (ae && sectionEl.contains(ae) && ae.id)
         ? { id: ae.id, start: ae.selectionStart, end: ae.selectionEnd }
@@ -3370,13 +3884,32 @@
 
       renderFn();
 
-      if (detailStates.length > 0) {
+      const subChanged = syncSubtabIndicator(sectionEl, prevSubInfo);
+      if (subChanged && !prefersReducedMotion()) {
+        const activePanel = sectionEl.querySelector('.subpanel.active');
+        if (activePanel) {
+          activePanel.classList.remove('is-entering');
+          void activePanel.offsetWidth;
+          activePanel.classList.add('is-entering');
+          setTimeout(() => activePanel.classList.remove('is-entering'), 220);
+        }
+      } else if (prevKpis.length > 0) {
+        const nextKpis = Array.from(sectionEl.querySelectorAll('.kpi-val'));
+        if (nextKpis.length === prevKpis.length) {
+          nextKpis.forEach((node, idx) => {
+            const nt = node.textContent.trim();
+            if (prevKpis[idx] !== nt) applyValueFlash(node, prevKpis[idx], nt);
+          });
+        }
+      }
+
+      if (detailStates.length > 0 && !subChanged) {
         const nextDetails = sectionEl.querySelectorAll('details.disclosure');
         if (nextDetails.length === detailStates.length) {
           nextDetails.forEach((d, idx) => { d.open = detailStates[idx]; });
         }
       }
-      if (tableScrolls.length > 0) {
+      if (tableScrolls.length > 0 && !subChanged) {
         const nextTables = sectionEl.querySelectorAll('.table-wrap');
         if (nextTables.length === tableScrolls.length) {
           nextTables.forEach((t, idx) => { if (tableScrolls[idx] > 0) t.scrollLeft = tableScrolls[idx]; });
@@ -3648,13 +4181,14 @@
       const dot = document.getElementById('globalSyncDot');
       const lbl = document.getElementById('globalSyncLabel');
       const syncBtn = document.getElementById('btnGlobalLiveSync');
+      const syncTxt = document.getElementById('globalSyncText');
       const isOffline = window.location.protocol === 'file:';
-      if (syncBtn) {
+      if (syncBtn && !syncBtn.disabled && !syncBtn.classList.contains('is-done')) {
         if (isOffline) {
-          syncBtn.textContent = '⟳ 联网同步';
+          if (syncTxt) syncTxt.textContent = '联网同步';
           syncBtn.title = '当前为本地离线单文件，尝试直连公开行情接口';
         } else {
-          syncBtn.textContent = '⟳ 刷新';
+          if (syncTxt) syncTxt.textContent = '刷新';
           syncBtn.title = '重新拉取最新云端快照并叠加实时盘口 (快捷键 R)';
         }
       }
@@ -5682,7 +6216,7 @@
             `3. 期限与息差：30Y-10Y ${fmtBp(cnBond.spread30y10y)} ｜ 10Y-1Y存单 ${fmtBp(cnBond.spread10yNcd)} ｜ 隐含税率 ${cnBond.impliedTax.toFixed(2)}%`,
             `4. 股债联动：沪深300 ERP ${ashareMod.erp.toFixed(2)}% ｜ A股综合情绪 ${ashareMod.composite} 分 (${ashareMod.zone.label})`
           ].join('\n');
-          copyTextReliable(text, '今日中国股债监测简报已复制到剪贴板', '中国股债监测简报');
+          copyTextReliable(text, '今日中国股债监测简报已复制到剪贴板', '中国股债监测简报', copyBtn);
         });
       }
       el.querySelectorAll('.bond-tip-bar').forEach(node => {
@@ -7655,8 +8189,10 @@
     function renderShellAndActiveView(fromDrawerInput) {
       // Apply Theme & Sidebar State
       document.documentElement.setAttribute('data-theme', APP.theme);
-      const themeBtn = document.getElementById('btnThemeSwitch');
-      if (themeBtn) themeBtn.textContent = APP.theme === 'dark' ? '☀ 浅色' : '☾ 暗夜';
+      const themeIcon = document.getElementById('globalThemeIcon');
+      const themeText = document.getElementById('globalThemeText');
+      if (themeIcon) themeIcon.textContent = APP.theme === 'dark' ? '☀' : '☾';
+      if (themeText) themeText.textContent = APP.theme === 'dark' ? '浅色' : '暗夜';
       document.getElementById('appSidebar').classList.toggle('collapsed', APP.sidebarCollapsed);
 
       // Compute All Cross-Linked Domain Models
@@ -7667,15 +8203,32 @@
       const goldMod = computeGoldModel();
       const cryptoMod = computeCryptoModel();
 
+      const prevRibbon = LAST_RIBBON_VALS || captureRibbonValues();
       renderMacroRibbon(usMod, cnBond, ashareMod, goldMod, hkMod);
+      if (LAST_RIBBON_VALS) flashChangedRibbonValues(prevRibbon);
+      LAST_RIBBON_VALS = captureRibbonValues();
+
       renderSidebarNav(usMod, cnBond, ashareMod, goldMod, cryptoMod, hkMod);
       syncGlobalDrawerInputs();
 
-      // Show Active Domain Container & Render Only Active Domain while preserving UI context
+      // Show Active Domain Container & Animate ONLY when switching domains (never flicker on in-place edits!)
+      const domainChanged = Boolean(LAST_ACTIVE_DOMAIN && LAST_ACTIVE_DOMAIN !== APP.activeTab);
       ['overview', 'usmacro', 'cnmarket', 'dividend', 'techfib', 'goldcrypto'].forEach(id => {
         const sec = document.getElementById('view-' + id);
-        if (sec) sec.classList.toggle('active', APP.activeTab === id);
+        if (!sec) return;
+        const isAct = APP.activeTab === id;
+        sec.classList.toggle('active', isAct);
+        if (isAct && domainChanged && !prefersReducedMotion()) {
+          sec.classList.remove('is-entering');
+          void sec.offsetWidth;
+          sec.classList.add('is-entering');
+          clearTimeout(sec._enterTimer);
+          sec._enterTimer = setTimeout(() => sec.classList.remove('is-entering'), 230);
+        } else if (!isAct) {
+          sec.classList.remove('is-entering');
+        }
       });
+      LAST_ACTIVE_DOMAIN = APP.activeTab;
 
       const activeEl = document.getElementById('view-' + APP.activeTab);
       preserveViewContext(activeEl, () => {
@@ -7723,9 +8276,16 @@
 
     async function runGlobalLiveSync() {
       const btn = document.getElementById('btnGlobalLiveSync');
+      const icon = document.getElementById('globalSyncIcon');
+      const txt = document.getElementById('globalSyncText');
+      const dot = document.getElementById('globalSyncDot');
+      const healthBtn = document.getElementById('btnDataHealth');
       if (!btn || btn.disabled) return;
       btn.disabled = true;
-      btn.textContent = '⟳ 同步中...';
+      btn.classList.remove('is-done');
+      if (icon) { icon.textContent = '⟳'; icon.classList.add('is-spinning'); }
+      if (txt) txt.textContent = '同步中...';
+      if (dot) dot.classList.add('is-syncing');
       const synced = [];
 
       if (APP.simulation) {
@@ -7801,12 +8361,30 @@
       }
 
       btn.disabled = false;
+      if (icon) icon.classList.remove('is-spinning');
+      if (dot) dot.classList.remove('is-syncing');
       if (synced.length > 0) {
         saveAppState();
+        btn.classList.add('is-done');
+        if (icon) icon.textContent = '✓';
+        if (txt) txt.textContent = '已同步';
         renderShellAndActiveView();
         showToast(`刷新完成：已同步 ${synced.join('、')}`);
+        clearTimeout(btn._syncResetTimer);
+        btn._syncResetTimer = setTimeout(() => {
+          btn.classList.remove('is-done');
+          if (icon) icon.textContent = '⟳';
+          syncGlobalDrawerInputs();
+        }, 1100);
       } else {
+        if (icon) icon.textContent = '⟳';
         syncGlobalDrawerInputs();
+        if (healthBtn && !prefersReducedMotion()) {
+          healthBtn.classList.remove('is-error-shake');
+          void healthBtn.offsetWidth;
+          healthBtn.classList.add('is-error-shake');
+          setTimeout(() => healthBtn.classList.remove('is-error-shake'), 300);
+        }
         showToast('当前环境外部接口受限，已保留核验基准（可点「基准调参」手动校准）');
       }
     }
@@ -7836,9 +8414,24 @@
       APP.sidebarCollapsed = !APP.sidebarCollapsed;
       saveAppState();
       document.getElementById('appSidebar').classList.toggle('collapsed', APP.sidebarCollapsed);
+      setTimeout(() => {
+        const activeEl = document.getElementById('view-' + APP.activeTab);
+        syncSubtabIndicator(activeEl, null);
+      }, 280);
     });
 
+    let _themeSpinDeg = 0;
     document.getElementById('btnThemeSwitch').addEventListener('click', () => {
+      if (!prefersReducedMotion()) {
+        document.documentElement.classList.add('theme-transitioning');
+        clearTimeout(window._themeTransTimer);
+        window._themeTransTimer = setTimeout(() => document.documentElement.classList.remove('theme-transitioning'), 270);
+        const tIcon = document.getElementById('globalThemeIcon');
+        if (tIcon) {
+          _themeSpinDeg += 180;
+          tIcon.style.transform = `rotate(${_themeSpinDeg}deg)`;
+        }
+      }
       APP.theme = APP.theme === 'dark' ? 'light' : 'dark';
       saveAppState();
       renderShellAndActiveView();
@@ -7852,7 +8445,7 @@
     });
     document.getElementById('btnCloseDrawer').addEventListener('click', () => setGlobalDrawerOpen(false));
 
-    document.getElementById('btnCopyActionsJson').addEventListener('click', () => {
+    document.getElementById('btnCopyActionsJson').addEventListener('click', function() {
       const dirtyKeys = getDirtyMacroKeys();
       const targetKeys = dirtyKeys.length
         ? dirtyKeys
@@ -7865,7 +8458,8 @@
       copyTextReliable(
         JSON.stringify(payload),
         dirtyKeys.length ? `已复制 ${dirtyKeys.length} 项修改参数的 Actions 覆盖 JSON` : '已复制低频核心参数的 Actions 覆盖 JSON 模板',
-        'GitHub Actions override_json'
+        'GitHub Actions override_json',
+        this
       );
     });
 
@@ -8228,11 +8822,46 @@
       }
     });
 
-    // Scroll compact topbar polish
+    // Scroll compact topbar polish with 36px hysteresis deadband + rAF throttle (zero boundary bounce!)
+    let _scrollRaf = 0;
+    let _isTopScrolled = false;
     window.addEventListener('scroll', () => {
-      const tb = document.getElementById('appTopbar');
-      if (tb) tb.classList.toggle('is-scrolled', window.scrollY > 40);
+      if (_scrollRaf) return;
+      _scrollRaf = requestAnimationFrame(() => {
+        _scrollRaf = 0;
+        const y = window.scrollY || 0;
+        const next = _isTopScrolled ? y > 20 : y > 56;
+        if (next !== _isTopScrolled) {
+          _isTopScrolled = next;
+          const tb = document.getElementById('appTopbar');
+          if (tb) tb.classList.toggle('is-scrolled', next);
+        }
+      });
     }, { passive: true });
+
+    // Re-align sliding subtab indicator cleanly on viewport resize / orientation change
+    let _resizeRaf = 0;
+    window.addEventListener('resize', () => {
+      if (_resizeRaf) return;
+      _resizeRaf = requestAnimationFrame(() => {
+        _resizeRaf = 0;
+        const activeEl = document.getElementById('view-' + APP.activeTab);
+        syncSubtabIndicator(activeEl, null);
+      });
+    }, { passive: true });
+
+    // Direct-manipulation readout accent while actively dragging any range slider
+    document.addEventListener('pointerdown', e => {
+      if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'range') {
+        const lbl = e.target.previousElementSibling && e.target.previousElementSibling.querySelector('strong');
+        if (lbl) lbl.classList.add('is-dragging-val');
+      }
+    });
+    const clearDragAccent = () => {
+      document.querySelectorAll('.is-dragging-val').forEach(n => n.classList.remove('is-dragging-val'));
+    };
+    document.addEventListener('pointerup', clearDragAccent);
+    document.addEventListener('pointercancel', clearDragAccent);
 
     // Browser Back/Forward URL Hash routing
     window.addEventListener('hashchange', () => {
