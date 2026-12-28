@@ -21,7 +21,7 @@ on:
         required: false
         default: ""
       t10yie:
-        description: "10Y 盈亏平衡通胀预期 T10YIE (%)（留空不改，例 2.14）"
+        description: "10Y 通胀预期 T10YIE (%)（已自动抓取美财政部数据，留空即自动）"
         required: false
         default: ""
       spread_1y1y:
@@ -29,7 +29,7 @@ on:
         required: false
         default: ""
       margin_bal:
-        description: "A股两市融资余额 (万亿元)（留空不改，例 2.19）"
+        description: "A股两市两融余额 (万亿元)（已自动抓取东财数据，留空即自动）"
         required: false
         default: ""
       override_json:

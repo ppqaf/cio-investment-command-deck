@@ -18,7 +18,7 @@
       "港交所沽空(12-24 19.6%)"
     ],
     "sourcesFailed": [],
-    "runner": "github-actions"
+    "runner": "local"
   },
   "macro": {
     "timestampLabel": "云端自动快照：2026-12-26 14:27 CST（12 组数据源正常）",
@@ -128,10 +128,10 @@
       "cut50": 1,
       "cut25": 0.4,
       "hold": 10,
-      "hike25": 88,
+      "hike25": 90,
       "hike50": 1,
       "cut25Label": "<1%",
-      "lead": "加息 25bp (88%)",
+      "lead": "加息 25bp (90%)",
       "leadCls": "badge-red"
     },
     {

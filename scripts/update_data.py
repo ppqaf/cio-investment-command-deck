@@ -733,6 +733,88 @@ def fetch_hkex_short_selling(snap: dict[str, Any], ok: list[str], failed: list[s
     failed.append("港交所沽空")
 
 
+def fetch_eastmoney_margin_balance(snap: dict[str, Any], ok: list[str], failed: list[str]) -> None:
+    """Eastmoney RPTA_RZRQ_LSHJ -> A-share two-market margin balance (万亿元)."""
+    try:
+        url = (
+            "https://datacenter-web.eastmoney.com/api/data/v1/get?"
+            "reportName=RPTA_RZRQ_LSHJ&columns=DIM_DATE,RZYE,RQYE,RZRQYE&"
+            "pageNumber=1&pageSize=3&sortTypes=-1&sortColumns=DIM_DATE"
+        )
+        data = http_get_json(url, headers={"Referer": "https://data.eastmoney.com/"}, timeout=12)
+        rows = (data.get("result") or {}).get("data") or []
+        if not rows:
+            raise ValueError("empty margin balance rows")
+        row = rows[0]
+        raw_val = row.get("RZRQYE") or row.get("RZYE")
+        if raw_val is None or float(raw_val) <= 0:
+            raise ValueError("invalid RZRQYE value")
+        bal_tril = round(float(raw_val) / 1e12, 2)
+        dt_str = str(row.get("DIM_DATE") or "")[:10]
+        snap["ashare"]["metrics"]["marginBalTrillion"] = bal_tril
+        if dt_str:
+            snap["ashare"]["metrics"]["marginDate"] = dt_str
+        ok.append(f"东财两融({dt_str[5:] if len(dt_str)>=10 else '最新'} {bal_tril:.2f}万亿)")
+    except Exception as e:
+        failed.append(f"东财两融({type(e).__name__})")
+
+
+def fetch_treasury_t10yie(snap: dict[str, Any], ok: list[str], failed: list[str]) -> None:
+    """US Dept of the Treasury official Nominal & Real 10Y yield CSVs -> exact T10YIE breakeven inflation."""
+    now_year = dt.datetime.now(dt.timezone.utc).year
+    for yr in (now_year, now_year - 1):
+        try:
+            url_real = (
+                f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+                f"daily-treasury-rates.csv/{yr}/all?type=daily_treasury_real_yield_curve&"
+                f"field_tdr_date_value={yr}&page&_format=csv"
+            )
+            url_nom = (
+                f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+                f"daily-treasury-rates.csv/{yr}/all?type=daily_treasury_yield_curve&"
+                f"field_tdr_date_value={yr}&page&_format=csv"
+            )
+            real_lines = [ln.strip() for ln in http_get_text(url_real, timeout=12).splitlines() if ln.strip()]
+            nom_lines = [ln.strip() for ln in http_get_text(url_nom, timeout=12).splitlines() if ln.strip()]
+            if len(real_lines) < 2 or len(nom_lines) < 2:
+                continue
+
+            real_hdr = [c.strip().strip('"').upper() for c in real_lines[0].split(",")]
+            nom_hdr = [c.strip().strip('"').upper() for c in nom_lines[0].split(",")]
+            r10_idx = real_hdr.index("10 YR")
+            n10_idx = nom_hdr.index("10 YR")
+
+            real_map: dict[str, float] = {}
+            for ln in real_lines[1:10]:
+                parts = [p.strip().strip('"') for p in ln.split(",")]
+                if len(parts) > r10_idx and parts[r10_idx]:
+                    real_map[parts[0]] = float(parts[r10_idx])
+
+            matched_date = ""
+            t10yie_val = None
+            nom10_val = None
+            for ln in nom_lines[1:10]:
+                parts = [p.strip().strip('"') for p in ln.split(",")]
+                if len(parts) > n10_idx and parts[n10_idx] and parts[0] in real_map:
+                    matched_date = parts[0]
+                    nom10_val = float(parts[n10_idx])
+                    t10yie_val = round(nom10_val - real_map[parts[0]], 2)
+                    break
+
+            if t10yie_val is not None and 0.5 <= t10yie_val <= 5.0:
+                snap["macro"]["t10yie"] = t10yie_val
+                if matched_date:
+                    snap["macro"]["t10yieDate"] = matched_date
+                # Also backfill dgs10 if global macro batch missed it
+                if nom10_val and not any(x.startswith("全球宏观") for x in ok):
+                    snap["macro"]["dgs10"] = round(nom10_val, 2)
+                ok.append(f"美财政部T10YIE({matched_date[:5]} {t10yie_val:.2f}%)")
+                return
+        except Exception:
+            continue
+    failed.append("美财政部T10YIE")
+
+
 def apply_manual_overrides(
     snap: dict[str, Any],
     override_raw: str,
@@ -825,6 +907,8 @@ def main() -> int:
     fetch_sina_hk_fx_and_futures(snap, ok, failed, trade_date)
     fetch_eastmoney_southbound(snap, ok, failed)
     fetch_hkex_short_selling(snap, ok, failed)
+    fetch_eastmoney_margin_balance(snap, ok, failed)
+    fetch_treasury_t10yie(snap, ok, failed)
 
     named_overrides = {
         "dli": args.dli,
