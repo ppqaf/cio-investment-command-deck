@@ -1,31 +1,30 @@
 {
   "meta": {
-    "updatedAtUtc": "2026-12-29T00:50:28Z",
-    "updatedAtCst": "2026-12-29 08:50 CST",
+    "updatedAtUtc": "2026-12-29T07:33:22Z",
+    "updatedAtCst": "2026-12-29 15:33 CST",
     "tradeDate": "2026-12-29",
     "sourcesOk": [
       "CFETS中债曲线(2026-12-28)",
       "东财A股+AH溢价",
-      "腾讯A股年线与20日地量(2026-12-28)",
+      "腾讯A股年线与20日地量(2026-12-29)",
       "全球宏观/美债(9/9)",
       "核心科技7龙头(7/7)",
-      "Cboe VIX(14.82)",
+      "513530ETF",
+      "Cboe VIX(15.43)",
       "Coinbase(BTC/ETH/PAXG)",
       "宏观边际鹰鸽(2026-12-18)",
       "Polymarket(4/4会议)",
-      "港元(7.8386)+恒指期指(+106点)",
+      "港元(7.8382)+恒指期指(+52点)",
       "南向资金(12-28 -4.0亿)",
       "港交所沽空(12-28 19.7%)",
-      "东财两融(12-25 2.19万亿)",
+      "东财两融(12-28 2.19万亿)",
       "美财政部T10YIE(12/28 2.17%)"
     ],
-    "sourcesFailed": [
-      "513530ETF"
-    ],
+    "sourcesFailed": [],
     "runner": "github-actions"
   },
   "macro": {
-    "timestampLabel": "云端自动快照：2026-12-29 08:50 CST（14 组数据源正常）",
+    "timestampLabel": "云端自动快照：2026-12-29 15:33 CST（15 组数据源正常）",
     "cgb1y": 1.0443,
     "cgb3y": 1.1284,
     "cgb5y": 1.2659,
@@ -37,26 +36,26 @@
     "omoRate": 1.25,
     "dr007": 1.33,
     "ncd1y": 1.403,
-    "usdcnh": 6.6814,
-    "ahPremium": 134.7,
-    "dgs10": 5.03,
-    "ust2y": 4.86,
+    "usdcnh": 6.675,
+    "ahPremium": 133.82,
+    "dgs10": 5.07,
+    "ust2y": 4.88,
     "t10yie": 2.17,
-    "dxy": 106.36,
-    "vix": 14.82,
+    "dxy": 106.44,
+    "vix": 15.43,
     "dli": 68,
     "fedHawk": 3.1,
     "fedDelta": -0.08,
     "fedDate": "2026-12-18",
     "fedDispersion": 1.58,
-    "usdjpy": 162.62,
+    "usdjpy": 162.71,
     "bojRate": 1.5,
     "sp500": 7418.97,
     "sp500FwdPe": 17.53,
     "nasdaq": 25090.63,
     "ndq100FwdPe": 18.64,
-    "wti": 80.06,
-    "goldPrice": 3581.35,
+    "wti": 80.86,
+    "goldPrice": 3594.16,
     "gldPrice": 329.02,
     "spread1Y1Y": 30,
     "spread2Y1Y": -30,
@@ -64,22 +63,22 @@
     "levPct": 5,
     "goldEtf2W": 24,
     "btcEtf5D": -9.02,
-    "btcPrice": 48993,
-    "ethPrice": 1572,
+    "btcPrice": 48768,
+    "ethPrice": 1565,
     "comexGold": 3613.1,
-    "usdhkd": 7.8386,
+    "usdhkd": 7.8382,
     "usdhkdPrev": 7.8385,
-    "usdhkdChgPips": 1,
+    "usdhkdChgPips": -3,
     "southboundNet": -4.03,
     "southbound5d": -17.19,
     "southbound10d": 97.2,
     "southboundDate": "2026-12-28",
-    "hsiSpot": 22383.55,
-    "hsiSpotChgPct": -1.38,
-    "hsiFuture": 22490.1,
-    "hsiBasis": 106.5,
-    "hsiBasisPct": 0.48,
-    "hsiFutOi": 5258,
+    "hsiSpot": 22552.13,
+    "hsiSpotChgPct": 0.75,
+    "hsiFuture": 22604.34,
+    "hsiBasis": 52.2,
+    "hsiBasisPct": 0.23,
+    "hsiFutOi": 59509,
     "hkShortRatio": 19.72,
     "hkShortDate": "2026-12-28",
     "hkTurnoverYi": 1576.9,
@@ -92,62 +91,51 @@
       "sh": {
         "code": "000001",
         "name": "上证指数",
-        "price": 3553.67,
-        "chgPct": 0.0
+        "price": 3562.5,
+        "chgPct": 0.25
       },
       "sz": {
         "code": "399001",
         "name": "深证成指",
-        "price": 10274.88,
-        "chgPct": 0.0
+        "price": 10317.81,
+        "chgPct": 0.42
       },
       "cyb": {
         "code": "399006",
         "name": "创业板指",
-        "price": 2194.4,
-        "chgPct": 0.0
+        "price": 2199.48,
+        "chgPct": 0.23
       },
       "hs300": {
         "code": "000300",
         "name": "沪深300",
-        "price": 3899.96,
-        "chgPct": 0.0
+        "price": 3912.01,
+        "chgPct": 0.31
       },
-      "totalAmtYi": 11346.1
+      "totalAmtYi": 11645.6
     },
     "metrics": {
-      "advCount": 2072,
-      "decCount": 3045,
-      "advPct": 40.49,
-      "turnoverTrillion": 1.13,
+      "advCount": 3345,
+      "decCount": 1796,
+      "advPct": 65.07,
+      "turnoverTrillion": 1.16,
       "marginBalTrillion": 2.19,
-      "marginDate": "2026-12-25",
+      "marginDate": "2026-12-28",
       "turnoverIsIntraday": false
     },
     "groundVol": {
-      "asOfDate": "2026-12-28",
-      "shClose": 3553.67,
-      "shMa250": 3928.72,
+      "asOfDate": "2026-12-29",
+      "shClose": 3562.5,
+      "shMa250": 3927.49,
       "aboveMa250": false,
-      "ma250DiffPct": -9.55,
+      "ma250DiffPct": -9.29,
       "avg250AmtTril": 2.3,
-      "p05AmtTril": 1.38,
+      "p05AmtTril": 1.37,
       "groundVolThresholdTril": 1.33,
-      "latestCompletedAmtTril": 1.135,
-      "amtPercentile250": 0.4,
+      "latestCompletedAmtTril": 1.165,
+      "amtPercentile250": 0.8,
       "intradaySkipped": false,
       "recent20": [
-        {
-          "d": "2026-12-01",
-          "sh": 3653.22,
-          "chgPct": -0.58,
-          "ma250": 3948.85,
-          "aboveMa250": false,
-          "amtTril": 1.9,
-          "prev5AvgTril": 1.736,
-          "shTurnPct": 1.12,
-          "isGroundVol": false
-        },
         {
           "d": "2026-12-02",
           "sh": 3667.76,
@@ -356,6 +344,17 @@
           "prev5AvgTril": 1.306,
           "shTurnPct": 0.78,
           "isGroundVol": true
+        },
+        {
+          "d": "2026-12-29",
+          "sh": 3562.5,
+          "chgPct": 0.25,
+          "ma250": 3927.49,
+          "aboveMa250": false,
+          "amtTril": 1.165,
+          "prev5AvgTril": 1.261,
+          "shTurnPct": 0.82,
+          "isGroundVol": true
         }
       ]
     }
@@ -367,14 +366,14 @@
       "label": "2027年1月会议",
       "date": "2027-01-27",
       "url": "https://polymarket.com/zh/event/fed-decision-in-january-20260729233815502",
-      "vol": "$29,052,776",
+      "vol": "$29,082,016",
       "cut50": 0,
       "cut25": 0.4,
       "hold": 12,
-      "hike25": 86,
+      "hike25": 88,
       "hike50": 1,
       "cut25Label": "<1%",
-      "lead": "加息 25bp (86%)",
+      "lead": "加息 25bp (88%)",
       "leadCls": "badge-red"
     },
     {
@@ -383,10 +382,10 @@
       "label": "2027年3月会议",
       "date": "2027-03-17",
       "url": "https://polymarket.com/zh/event/fed-decision-in-march-2027",
-      "vol": "$1,670,516",
+      "vol": "$1,673,016",
       "cut50": 1,
       "cut25": 3,
-      "hold": 33,
+      "hold": 34,
       "hike25": 62,
       "hike50": 1,
       "cut25Label": "3%",
@@ -404,7 +403,7 @@
       "cut25": 6,
       "hold": 58,
       "hike25": 32,
-      "hike50": 1,
+      "hike50": 2,
       "cut25Label": "6%",
       "lead": "维持不变 (58%)",
       "leadCls": "badge-amber"
@@ -427,15 +426,11 @@
     }
   ],
   "etf513530": {
-    "price": 1.504,
-    "prevClose": 1.504,
-    "tradeDate": "2026-12-28"
+    "price": 1.512,
+    "prevClose": 1.507,
+    "tradeDate": "2026-12-29"
   },
   "vixSeries": [
-    {
-      "d": "12/07",
-      "v": 23.26
-    },
     {
       "d": "12/08",
       "v": 21.83
@@ -487,17 +482,21 @@
     {
       "d": "12/24",
       "v": 14.82
+    },
+    {
+      "d": "12/28",
+      "v": 15.43
     }
   ],
   "techUpdates": {
     "00700.HK": {
-      "close": 351.8,
-      "prevClose": 359.0,
+      "close": 349.2,
+      "prevClose": 351.8,
       "snapDate": "自动同步 (2026-12-29)",
       "appendHistory": [
         [
           "12-29",
-          351.8
+          349.2
         ]
       ]
     },
