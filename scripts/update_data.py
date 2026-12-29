@@ -148,7 +148,22 @@ DEFAULT_SNAPSHOT: dict[str, Any] = {
             "advCount": 4714,
             "decCount": 776,
             "advPct": 84.56,
-            "turnoverTrillion": 1.37
+            "turnoverTrillion": 1.37,
+            "turnoverIsIntraday": False
+        },
+        "groundVol": {
+            "asOfDate": "2026-12-28",
+            "shClose": 3553.67,
+            "shMa250": 3928.72,
+            "aboveMa250": False,
+            "ma250DiffPct": -9.55,
+            "avg250AmtTril": 2.30,
+            "p05AmtTril": 1.38,
+            "groundVolThresholdTril": 1.33,
+            "latestCompletedAmtTril": 1.135,
+            "amtPercentile250": 0.4,
+            "intradaySkipped": False,
+            "recent20": []
         }
     },
     "polyMeetings": [
@@ -321,6 +336,140 @@ def fetch_eastmoney_ashare_and_ah(snap: dict[str, Any], ok: list[str], failed: l
             failed.append("东财A股+AH溢价")
     except Exception:
         failed.append("东财A股+AH溢价")
+
+
+def fetch_ashare_ma250_and_ground_vol(
+    snap: dict[str, Any], ok: list[str], failed: list[str], now_cst: dt.datetime
+) -> None:
+    """腾讯财经280日日K线：自动计算上证指数MA250(年线)、两市完整日成交额、250日自适应地量阈值与近20日放量暴涨确认"""
+    try:
+        def _fetch_kline(sym: str, count: int = 285) -> list[list[Any]]:
+            url = (
+                "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get"
+                f"?param={sym},day,,,{count},qfq"
+            )
+            payload = http_get_json(url, timeout=14)
+            node = (payload.get("data") or {}).get(sym) or {}
+            return node.get("day") or node.get("qfqday") or []
+
+        sh_raw = _fetch_kline("sh000001", 285)
+        sz_raw = _fetch_kline("sz399001", 285)
+        if len(sh_raw) < 252 or len(sz_raw) < 252:
+            raise ValueError(f"insufficient kline rows: sh={len(sh_raw)}, sz={len(sz_raw)}")
+
+        sz_map = {str(r[0]): r for r in sz_raw if len(r) >= 9}
+        rows: list[dict[str, Any]] = []
+        for r in sh_raw:
+            if len(r) < 9:
+                continue
+            d = str(r[0])
+            sz_r = sz_map.get(d)
+            if not sz_r:
+                continue
+            try:
+                sh_c = float(r[2])
+                sh_amt_wan = float(r[8])
+                sz_amt_wan = float(sz_r[8])
+                sh_turn = float(r[7]) if r[7] not in ("", None) else 0.0
+            except (TypeError, ValueError):
+                continue
+            if sh_c <= 0 or sh_amt_wan <= 0 or sz_amt_wan <= 0:
+                continue
+            rows.append({
+                "d": d,
+                "sh": sh_c,
+                "amt": (sh_amt_wan + sz_amt_wan) / 1e8,  # 万元 -> 万亿元
+                "turn": sh_turn,
+            })
+
+        if len(rows) < 252:
+            raise ValueError(f"insufficient aligned rows: {len(rows)}")
+
+        # 自动防护：A股交易时段(工作日 09:00-15:05 CST)剔除当日未收盘半日量，杜绝午盘误报地量
+        today_str = now_cst.strftime("%Y-%m-%d")
+        is_intraday = (now_cst.weekday() < 5) and (
+            (9 <= now_cst.hour < 15) or (now_cst.hour == 15 and now_cst.minute < 5)
+        )
+        intraday_skipped = False
+        completed = rows
+        if is_intraday and rows[-1]["d"] == today_str:
+            completed = rows[:-1]
+            intraday_skipped = True
+
+        if len(completed) < 251:
+            raise ValueError("insufficient completed trading days")
+
+        closes = [r["sh"] for r in completed]
+        last250_amts = [r["amt"] for r in completed[-250:]]
+        avg250 = sum(last250_amts) / len(last250_amts)
+        sorted250 = sorted(last250_amts)
+        p05_amt = sorted250[max(0, int(len(sorted250) * 0.05) - 1)]
+        # 全周期自适应地量线：同时低于近250日5%极低分位与年均量58%
+        gv_thr = round(min(p05_amt, avg250 * 0.58), 2)
+
+        latest = completed[-1]
+        latest_ma250 = sum(closes[-250:]) / 250.0
+        ma250_diff_pct = round((latest["sh"] / latest_ma250 - 1.0) * 100.0, 2)
+        below_or_eq = sum(1 for a in last250_amts if a <= latest["amt"])
+        amt_pct250 = round((below_or_eq / len(last250_amts)) * 100.0, 1)
+
+        # 构建近20个完整交易日明细，用于前端规则引擎实时评估与20日可视化
+        start_idx = max(250, len(completed) - 20)
+        recent20: list[dict[str, Any]] = []
+        for idx in range(start_idx, len(completed)):
+            cur = completed[idx]
+            prev = completed[idx - 1]
+            ma250_i = sum(closes[idx - 249 : idx + 1]) / 250.0
+            chg_pct = (cur["sh"] / prev["sh"] - 1.0) * 100.0
+            prev5 = [completed[j]["amt"] for j in range(max(0, idx - 5), idx)]
+            prev5_avg = sum(prev5) / len(prev5) if prev5 else cur["amt"]
+            recent20.append({
+                "d": cur["d"],
+                "sh": round(cur["sh"], 2),
+                "chgPct": round(chg_pct, 2),
+                "ma250": round(ma250_i, 2),
+                "aboveMa250": cur["sh"] >= ma250_i,
+                "amtTril": round(cur["amt"], 3),
+                "prev5AvgTril": round(prev5_avg, 3),
+                "shTurnPct": round(cur["turn"], 2),
+                "isGroundVol": cur["amt"] <= gv_thr,
+            })
+
+        snap.setdefault("ashare", {})["groundVol"] = {
+            "asOfDate": latest["d"],
+            "shClose": round(latest["sh"], 2),
+            "shMa250": round(latest_ma250, 2),
+            "aboveMa250": latest["sh"] >= latest_ma250,
+            "ma250DiffPct": ma250_diff_pct,
+            "avg250AmtTril": round(avg250, 2),
+            "p05AmtTril": round(p05_amt, 2),
+            "groundVolThresholdTril": gv_thr,
+            "latestCompletedAmtTril": round(latest["amt"], 3),
+            "amtPercentile250": amt_pct250,
+            "intradaySkipped": intraday_skipped,
+            "recent20": recent20,
+        }
+
+        # 非盘中时段（已收盘/周末）或东财缺失时，将两市成交额与上证/深证校准为最新完整收盘值，避免半日量残留
+        snap["ashare"].setdefault("metrics", {})["turnoverIsIntraday"] = bool(is_intraday)
+        if not is_intraday:
+            snap["ashare"]["indices"]["totalAmtYi"] = round(latest["amt"] * 10000.0, 1)
+            snap["ashare"]["metrics"]["turnoverTrillion"] = round(latest["amt"], 2)
+            # 若东财实时指数失败，用腾讯收盘价兜底上证与深证
+            if "东财A股+AH溢价" in failed:
+                prev_sh = completed[-2]["sh"]
+                snap["ashare"]["indices"]["sh"]["price"] = round(latest["sh"], 2)
+                snap["ashare"]["indices"]["sh"]["chgPct"] = round((latest["sh"] / prev_sh - 1.0) * 100.0, 2)
+                sz_last = sz_map.get(latest["d"])
+                sz_prev = sz_map.get(completed[-2]["d"])
+                if sz_last and sz_prev:
+                    sz_c, sz_p = float(sz_last[2]), float(sz_prev[2])
+                    snap["ashare"]["indices"]["sz"]["price"] = round(sz_c, 2)
+                    snap["ashare"]["indices"]["sz"]["chgPct"] = round((sz_c / sz_p - 1.0) * 100.0, 2)
+
+        ok.append(f"腾讯A股年线与20日地量({latest['d']})")
+    except Exception:
+        failed.append("腾讯A股年线与20日地量")
 
 
 def fetch_eastmoney_global_and_tech(snap: dict[str, Any], ok: list[str], failed: list[str], trade_date: str) -> None:
@@ -888,6 +1037,8 @@ def main() -> int:
         snap.setdefault("hkFlow", {})["unlockMonthly"] = json.loads(json.dumps(HK_UNLOCK_48M))
     if not snap.get("hkFlow", {}).get("southboundSeries"):
         snap.setdefault("hkFlow", {})["southboundSeries"] = json.loads(json.dumps(DEFAULT_SNAPSHOT["hkFlow"]["southboundSeries"]))
+    if not snap.get("ashare", {}).get("groundVol"):
+        snap.setdefault("ashare", {})["groundVol"] = json.loads(json.dumps(DEFAULT_SNAPSHOT["ashare"]["groundVol"]))
 
     now_utc = dt.datetime.now(dt.timezone.utc)
     now_cst = now_utc.astimezone(dt.timezone(dt.timedelta(hours=8)))
@@ -899,6 +1050,7 @@ def main() -> int:
 
     fetch_cfets_cgb(snap, ok, failed)
     fetch_eastmoney_ashare_and_ah(snap, ok, failed)
+    fetch_ashare_ma250_and_ground_vol(snap, ok, failed, now_cst)
     fetch_eastmoney_global_and_tech(snap, ok, failed, trade_date)
     fetch_cboe_vix(snap, ok, failed)
     fetch_coinbase_crypto_gold(snap, ok, failed)
